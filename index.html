@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="da" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cocktail Maker</title>
+    <!-- Tailwind CSS for modern premium styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#1e293b',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Custom styling for animations and glassmorphism scrollbars -->
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(2, 6, 23, 0.4);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.3);
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(245, 158, 11, 0.5);
+        }
+        /* Shake Animation */
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(0px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(2px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(2px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        .shaking-element {
+            animation: shake 0.15s infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
+
+    <header class="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-gradient-to-tr from-amber-500 to-orange-600 rounded-2xl text-slate-950 shadow-lg shadow-orange-500/30">
+                    <span class="text-2xl font-bold">🍸</span>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-amber-200 via-orange-300 to-rose-400">
+                        Cocktail Maker
+                    </h1>
+                </div>
+            </div>
+            
+            <!-- Quick Stats & General Controls -->
+            <div class="flex items-center gap-3 w-full md:w-auto justify-end">
+                <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-900 text-xs text-slate-300 font-semibold flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
+                    Aktive varer: <span id="active-count">1</span>
+                </div>
+                <button
+                    onclick="handleClear()"
+                    class="px-3.5 py-2 text-xs font-bold text-slate-400 bg-slate-900 hover:bg-slate-850 rounded-xl border border-slate-800 transition active:scale-95"
+                >
+                    Nulstil bar
+                </button>
+                <button
+                    onclick="handleSelectAll()"
+                    class="px-3 py-2 text-xs font-bold text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 rounded-xl border border-amber-500/20 transition active:scale-95"
+                >
+                    Vælg alt
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 md:py-10 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Venstre Kolonne: Ingrediens-Vælger -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+            <div class="bg-slate-900/40 border border-slate-900 rounded-3xl p-5 md:p-6 shadow-xl backdrop-blur-sm">
+                <h2 class="text-md font-bold uppercase tracking-wider text-slate-300 mb-4 flex items-center gap-2">
+                    <span>👉</span> Marker præcis hvad du har:
+                </h2>
+
+                <!-- Kategori-faner -->
+                <div class="grid grid-cols-5 gap-1 mb-5 bg-slate-950 p-1 rounded-xl border border-slate-900" id="category-tabs">
+                    <!-- Hydrated via JavaScript -->
+                </div>
+
+                <!-- Aktiv ingrediensliste -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar" id="ingredient-list">
+                    <!-- Hydrated via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Eksperimentel AI Mixer baseret på KUN de valgte varer -->
+            <div class="bg-gradient-to-r from-amber-950/30 to-orange-950/30 border border-amber-900/30 rounded-3xl p-5 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full blur-2xl"></div>
+                <div class="flex gap-4 items-start relative z-10">
+                    <span class="text-3xl">🧙‍♂️</span>
+                    <div>
+                        <h3 class="font-extrabold text-slate-200 text-sm">Bland-selv AI Bartender</h3>
+                        <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                            Har du valgt ingredienser, der ikke matcher en officiel klassiker? Klik herunder for at lave en uovertruffen, afbalanceret drink udelukkende af dine markerede varer!
+                        </p>
+                        <button
+                            onclick="generateStrictCustomDrink()"
+                            class="mt-3.5 px-4 py-2 text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl transition duration-150 shadow-lg shadow-amber-500/10"
+                        >
+                            Brug kun mine valgte ingredienser ✨
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Højre Kolonne: Resultater & Cocktail Card -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Cocktail Match sektion -->
+            <div class="bg-slate-900/40 border border-slate-900 rounded-3xl p-5 shadow-xl">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+                    <span>📋</span> Matchende Cocktails (Kan laves nu med de valgte ingredienser)
+                </h2>
+
+                <div class="flex flex-wrap gap-2" id="matching-container">
+                    <!-- Hydrated via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Aktiv Cocktail Recipe Panel (Dynamic) -->
+            <div id="recipe-card-container">
+                <!-- Hydrated via JavaScript (Recipe details or empty state) -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <p>Bland altid med is og sans for detaljerne. Skål!</p>
+    </footer>
+
+    <script>
+        // Full Ingredient Database
+        const INGREDIENT_DATA = {
+            spiritus: {
+                title: 'Spiritus & Alkohol',
+                icon: '🥃',
+                items: [
+                    { id: 'vodka', name: 'Vodka' },
+                    { id: 'gin', name: 'Dry Gin' },
+                    { id: 'lys_rom', name: 'Lys Rom' },
+                    { id: 'mørk_rom', name: 'Mørk Rom / Spiced Rom' },
+                    { id: 'tequila', name: 'Tequila Blanco' },
+                    { id: 'whiskey', name: 'Bourbon / Whiskey' },
+                    { id: 'prosecco', name: 'Prosecco / Mousserende Vin' },
+                    { id: 'amaretto', name: 'Amaretto (Mandellikør)' }
+                ]
+            },
+            likoer_sirup: {
+                title: 'Likør & Sødme',
+                icon: '🧪',
+                items: [
+                    { id: 'cointreau', name: 'Cointreau / Triple Sec' },
+                    { id: 'kaffelikor', name: 'Kaffelikør (Kahlúa)' },
+                    { id: 'aperol', name: 'Aperol' },
+                    { id: 'campari', name: 'Campari' },
+                    { id: 'sod_vermouth', name: 'Sød Rød Vermouth' },
+                    { id: 'blue_curacao', name: 'Blue Curaçao' },
+                    { id: 'baileys', name: 'Baileys Irish Cream' },
+                    { id: 'brombaerlikor', name: 'Brombærlikør' },
+                    { id: 'ferskensnaps', name: 'Ferskensnaps / Ferskenlikør' },
+                    { id: 'sukkersirup', name: 'Sukkersirup (Vand & Sukker)' },
+                    { id: 'mangosirup', name: 'Mangosirup' },
+                    { id: 'grenadine', name: 'Grenadine' },
+                    { id: 'kokoscreme', name: 'Kokoscreme / Kokosmælk' }
+                ]
+            },
+            juice_syre: {
+                title: 'Juice, Syre & Kaffe',
+                icon: '🍋',
+                items: [
+                    { id: 'limesaft', name: 'Frisk Limesaft' },
+                    { id: 'citronsaft', name: 'Frisk Citronsaft' },
+                    { id: 'appelsinjuice', name: 'Appelsinjuice' },
+                    { id: 'tranebaerjuice', name: 'Tranebærjuice' },
+                    { id: 'ananasjuice', name: 'Ananasjuice' },
+                    { id: 'espresso', name: 'Espresso / Stærk Kaffe' }
+                ]
+            },
+            sodavand_mixers: {
+                title: 'Sodavand & Mixere',
+                icon: '🥤',
+                items: [
+                    { id: 'tonic', name: 'Tonic Water' },
+                    { id: 'danskvand', name: 'Danskvand' },
+                    { id: 'lemon_soda', name: 'Lemon Soda' },
+                    { id: 'ginger_beer', name: 'Ginger Beer (Ingefærøl)' },
+                    { id: 'cola', name: 'Cola' },
+                    { id: 'sprite', name: 'Sprite / Faxe Kondi' },
+                    { id: 'grapefrugtsoda', name: 'Grapefrugtsodavand' }
+                ]
+            },
+            frugt_pynt: {
+                title: 'Frugt, Urter & Is',
+                icon: '🌿',
+                items: [
+                    { id: 'lime_frugt', name: 'Friske Limeskiver / Limebåde' },
+                    { id: 'citron_frugt', name: 'Frisk Citron' },
+                    { id: 'appelsin_frugt', name: 'Frisk Appelsin' },
+                    { id: 'mynte', name: 'Friske Mynteblade' },
+                    { id: 'agurk', name: 'Agurkeskiver' },
+                    { id: 'brombaer_frugt', name: 'Friske Brombær' },
+                    { id: 'kaffeboenner', name: 'Hele Kaffebønner' },
+                    { id: 'salt', name: 'Salt' },
+                    { id: 'sukker', name: 'Sukker / Rørsukker' },
+                    { id: 'aeggehvide', name: 'Æggehvide' },
+                    { id: 'is', name: 'Isterninger (Helt essentiel)' }
+                ]
+            }
+        };
+
+        // Complete Cocktail Database (30 Classics)
+        const COCKTAIL_DATABASE = [
+            {
+                id: 'margarita',
+                name: 'Klassisk Margarita',
+                tagline: 'Den syrlige, salte mexicanske legende',
+                category: 'Syrlig & Kraftig',
+                color: '#a7f3d0',
+                required: ['tequila', 'cointreau', 'limesaft', 'is'],
+                optional: ['salt', 'lime_frugt'],
+                ingredients: [
+                    { name: 'Tequila Blanco', amount: 5, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Cointreau / Triple Sec', amount: 3, unit: 'cl', color: '#ffedd5' },
+                    { name: 'Friskpresset limesaft', amount: 2.5, unit: 'cl', color: '#bef264' }
+                ],
+                glass: 'Margaritaglas eller Rocks-glas',
+                method: 'Kør en limebåd rundt om kanten af glasset og dyp det i salt. Ryst alle ingredienser hårdt med masser av is, og si op i det saltede glas.',
+                garniture: 'En frisk limeskive'
+            },
+            {
+                id: 'mojito',
+                name: 'Klassisk Mojito',
+                tagline: 'Cubansk mynte-friskhed direkte i glasset',
+                category: 'Frisk & Læskende',
+                color: '#86efac',
+                required: ['lys_rom', 'mynte', 'limesaft', 'sukker', 'danskvand', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Lys Rom', amount: 5, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Friskpresset limesaft', amount: 2.5, unit: 'cl', color: '#a3e635' },
+                    { name: 'Sukker (eller rørsukker)', amount: 2, unit: 'tsk', color: '#ffffff' },
+                    { name: 'Danskvand', amount: 6, unit: 'cl', color: '#e0f2fe' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Muddle sukker, limesaft og mynteblade forsigtigt direkte i bunden af glasset (mynte må ikke moses til ukrudt). Fyld op med knust is, tilsæt rom og rør rundt. Top med danskvand.',
+                garniture: 'En flot, frisk myntekvist og en limeskive'
+            },
+            {
+                id: 'espresso_martini',
+                name: 'Espresso Martini',
+                tagline: 'Fløjlsblød, mørk og utroligt opkvikkende',
+                category: 'Intens & Fyldig',
+                color: '#451a03',
+                required: ['vodka', 'kaffelikor', 'espresso', 'is'],
+                optional: ['sukkersirup', 'kaffeboenner'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4.5, unit: 'cl', color: '#e2e8f0' },
+                    { name: 'Kaffelikør (Kahlúa)', amount: 2, unit: 'cl', color: '#27272a' },
+                    { name: 'Frisk, varm espresso', amount: 3, unit: 'cl', color: '#18181b' }
+                ],
+                glass: 'Afkølet Coupe- eller Martiniglas',
+                method: 'Ryst alle ingredienser voldsomt i en shaker med masser af is in mindst 12 sekunder. Det er vigtigt at espressoen er nylavet, da varmen danner det ikoniske, cremede skumhoved. Si over i glasset.',
+                garniture: 'Tre kaffebønner på skummet i stjerneform'
+            },
+            {
+                id: 'whiskey_sour',
+                name: 'Whiskey Sour',
+                tagline: 'Klassisk balance mellem det sure, det søde og et cremet skumlåg',
+                category: 'Klassisk Sour',
+                color: '#f59e0b',
+                required: ['whiskey', 'citronsaft', 'sukkersirup', 'is'],
+                optional: ['aeggehvide', 'citron_frugt'],
+                ingredients: [
+                    { name: 'Bourbon / Whiskey', amount: 5, unit: 'cl', color: '#b45309' },
+                    { name: 'Friskpresset citronsaft', amount: 3, unit: 'cl', color: '#fef08a' },
+                    { name: 'Sukkersirup', amount: 2, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Rocks-glas med en stor isterning',
+                method: 'Hæld whiskey, citronsaft, sukkersirup og æggehvide (valgfrit) i en shaker uden is, og ryst voldsomt (dry-shake). Tilsæt derefter masser af is og ryst igen i 10 sekunder (wet-shake) for at skabe det flotteste skum.',
+                garniture: 'En skive citron eller et cocktailbær'
+            },
+            {
+                id: 'gin_hass',
+                name: 'Gin Hass',
+                tagline: 'Den sprøde, søde og vildt populære danske klassiker',
+                category: 'Sød & Frugtig',
+                color: '#fbbf24',
+                required: ['gin', 'mangosirup', 'lemon_soda', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 4, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Lemon Soda', amount: 10, unit: 'cl', color: '#fef9c3' },
+                    { name: 'Mangosirup (hældes i til sidst)', amount: 2, unit: 'cl', color: '#f59e0b' }
+                ],
+                glass: 'Højt glas eller vinkolbe',
+                method: 'Fyld glasset helt op med isterninger. Hæld gin og derefter lemon soda i glasset. Hæld til sidst mangosiruppen forsigtigt ned i midten, så den synker smukt til bunds og danner to lag.',
+                garniture: 'En limebåd presset let over toppen'
+            },
+            {
+                id: 'aperol_spritz',
+                name: 'Aperol Spritz',
+                tagline: 'Italiensk solskin, bobler og en let bitterhed',
+                category: 'Spritz',
+                color: '#ea580c',
+                required: ['aperol', 'prosecco', 'danskvand', 'is'],
+                optional: ['appelsin_frugt'],
+                ingredients: [
+                    { name: 'Prosecco', amount: 9, unit: 'cl', color: '#fef08a' },
+                    { name: 'Aperol', amount: 6, unit: 'cl', color: '#f97316' },
+                    { name: 'Danskvand', amount: 3, unit: 'cl', color: '#e0f2fe' }
+                ],
+                glass: 'Stort, flot vinglas',
+                method: 'Fyld glasset til kanten med isterninger. Byg drinken direkte i glasset i denne rækkefølge: Hæld først Prosecco i, derefter Aperol i en cirkulær bevægelse, og top af med danskvand.',
+                garniture: 'En saftig, halv appelsinskive'
+              },
+              {
+                id: 'gin_and_tonic',
+                name: 'Klassisk Gin & Tonic',
+                tagline: 'Det ultimative, enkle og sprøde makkerpar',
+                category: 'Sprød & Bitter',
+                color: '#e2e8f0',
+                required: ['gin', 'tonic', 'is'],
+                optional: ['lime_frugt', 'agurk', 'citron_frugt'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 4, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Premium Tonic Water', amount: 12, unit: 'cl', color: '#ecfdf5' }
+                ],
+                glass: 'Ballonglas (Copa) eller Highball',
+                method: 'Fyld glasset fuldstændig med store isterninger. Hæld ginnen over isen, og hæld derefter langsomt din tonic ned langs siden af glasset for at skåne kulsyren.',
+                garniture: 'En tynd skive agurk eller en limebåd'
+              },
+              {
+                id: 'dark_n_stormy',
+                name: 'Dark \'n\' Stormy',
+                tagline: 'Krydret ingefærøl med et tungt og stormfuldt rom-låg',
+                category: 'Krydret & Kraftig',
+                color: '#78350f',
+                required: ['mørk_rom', 'ginger_beer', 'limesaft', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Ginger Beer (Ingefærøl)', amount: 12, unit: 'cl', color: '#fef08a' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Mørk Rom / Spiced Rom (hældes øverst)', amount: 5, unit: 'cl', color: '#451a03' }
+                ],
+                glass: 'Highball-glas fyldt med is',
+                method: 'Fyld et glas med is. Hæld limesaft og kold ginger beer i glasset og rør let rundt. Hæld derefter langsomt den mørke rom ud over overfladen, så den danner et mørkt lag i toppen.',
+                garniture: 'En flot limebåd'
+              },
+              {
+                id: 'negroni',
+                name: 'Negroni',
+                tagline: 'Klassisk italiensk bitter-sød mesterværk',
+                category: 'Bitter & Kraftig',
+                color: '#991b1b',
+                required: ['gin', 'campari', 'sod_vermouth', 'is'],
+                optional: ['appelsin_frugt'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 3, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Campari', amount: 3, unit: 'cl', color: '#dc2626' },
+                    { name: 'Sød Rød Vermouth', amount: 3, unit: 'cl', color: '#7f1d1d' }
+                ],
+                glass: 'Rocks-glas',
+                method: 'Hæld alle tre lige dele ingredienser direkte i et glas fyldt med store, faste isterninger. Rør grundigt rundt i 20-30 sekunder for at køle og udvande drinken en lille smule til perfekt balance.',
+                garniture: 'En tynd appelsinskal, som vrides let over glasset for at frigive olier'
+              },
+              {
+                id: 'daiquiri',
+                name: 'Klassisk Daiquiri',
+                tagline: 'Minimalistisk, skarp og elegant caribisk rom-syre',
+                category: 'Syrlig & Frisk',
+                color: '#e2f9cc',
+                required: ['lys_rom', 'limesaft', 'sukkersirup', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Lys Rom', amount: 5, unit: 'cl', color: '#fafaf9' },
+                    { name: 'Friskpresset limesaft', amount: 2.5, unit: 'cl', color: '#d9f99d' },
+                    { name: 'Sukkersirup', amount: 1.5, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Coupeglas',
+                method: 'Hæld alle ingredienser i en shaker fyldt til randen med is. Ryst ekstremt hårdt i 10 sekunder, så alt lyn-afkøles. Si over i et koldt coupeglas uden isterninger.',
+                garniture: 'En tynd limeskive på kanten'
+              },
+              {
+                id: 'white_russian',
+                name: 'White Russian',
+                tagline: 'Sød, kold og dejligt cremet kaffedrink',
+                category: 'Sød & Cremet',
+                color: '#f5f5f4',
+                required: ['vodka', 'kaffelikor', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Kaffelikør (Kahlúa)', amount: 2, unit: 'cl', color: '#27272a' }
+                ],
+                glass: 'Rocks-glas',
+                method: 'Fyld glasset med is. Hæld vodka og kaffelikør i og rør rundt. Hæld derefter mælk eller fløde (hvis haves) forsigtigt over toppen over bagsiden af en barske, så det flyder fint øverst.',
+                garniture: 'Intet, nydes lagdelt'
+              },
+              {
+                id: 'cosmopolitan',
+                name: 'Cosmopolitan',
+                tagline: 'Lyserød, frugtig og syrlig storby-drink',
+                category: 'Syrlig & Frugtig',
+                color: '#ec4899',
+                required: ['vodka', 'cointreau', 'tranebaerjuice', 'limesaft', 'is'],
+                optional: ['appelsin_frugt'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Cointreau / Triple Sec', amount: 1.5, unit: 'cl', color: '#ffedd5' },
+                    { name: 'Tranebærjuice', amount: 3, unit: 'cl', color: '#f43f5e' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' }
+                ],
+                glass: 'Martiniglas (afkølet)',
+                method: 'Shake alle fire flydende ingredienser hårdt med rigeligt is i 10 sekunder. Si forsigtigt over i et afkølet martiniglas uden isterninger.',
+                garniture: 'Et stykke appelsinskal (vrid det over en tændstik/lighter mod glasset for flamberet olie)'
+              },
+              {
+                id: 'tom_collins',
+                name: 'Tom Collins',
+                tagline: 'Boblende, frisk, kold gin-limonade',
+                category: 'Frisk & Læskende',
+                color: '#fef08a',
+                required: ['gin', 'citronsaft', 'sukkersirup', 'danskvand', 'is'],
+                optional: ['citron_frugt'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 5, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Friskpresset citronsaft', amount: 3, unit: 'cl', color: '#fef08a' },
+                    { name: 'Sukkersirup', amount: 2, unit: 'cl', color: '#ffffff' },
+                    { name: 'Danskvand', amount: 8, unit: 'cl', color: '#f0f9ff' }
+                ],
+                glass: 'Højt Collins- eller Highball-glas',
+                method: 'Hæld gin, citronsaft og sukkersirup i et højt glas fyldt med isterninger. Rør godt rundt for at blande det, og top derefter forsigtigt op med kold danskvand.',
+                garniture: 'En citronskive og evt. et kirsebær'
+              },
+              {
+                id: 'bramble',
+                name: 'Bramble',
+                tagline: 'Det fantastiske møde mellem tør gin, syrlig citron og brombær',
+                category: 'Frugtig & Syrlig',
+                color: '#701a75',
+                required: ['gin', 'citronsaft', 'sukkersirup', 'brombaerlikor', 'is'],
+                optional: ['brombaer_frugt', 'citron_frugt'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 4, unit: 'cl', color: '#f8fafc' },
+                    { name: 'Friskpresset citronsaft', amount: 2, unit: 'cl', color: '#fef08a' },
+                    { name: 'Sukkersirup', amount: 1.5, unit: 'cl', color: '#ffffff' },
+                    { name: 'Brombærlikør (hældes over toppen)', amount: 1.5, unit: 'cl', color: '#4a044e' }
+                ],
+                glass: 'Rocks-glas fyldt med knust is',
+                method: 'Shake gin, citronsaft og sukkersirup hårdt med is, og si det over i et glas, der er proppet med knust is. Hæld bagefter brombærlikøren langsomt over toppen, så den "bløder" ned i isen.',
+                garniture: 'Friske brombær og en citronskive'
+              },
+              {
+                id: 'moscow_mule',
+                name: 'Moscow Mule',
+                tagline: 'Krydret ingefær-kick med iskold vodka',
+                category: 'Krydret & Frisk',
+                color: '#f59e0b',
+                required: ['vodka', 'ginger_beer', 'limesaft', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4.5, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Ginger Beer (Ingefærøl)', amount: 12, unit: 'cl', color: '#fef08a' }
+                ],
+                glass: 'Kobberkrus eller højt glas',
+                method: 'Hæld friskpresset limesaft og vodka direkte i et koldt krus fyldt med masser og masser af isterninger. Fyld helt op til kanten med ginger beer og rør let rundt.',
+                garniture: 'En flot limebåd på toppen'
+              },
+              {
+                id: 'cuba_libre',
+                name: 'Cuba Libre',
+                tagline: 'Klassisk rom og cola løftet af masser af frisk lime',
+                category: 'Frisk & Sød',
+                color: '#2d1a0f',
+                required: ['lys_rom', 'cola', 'limesaft', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Lys Rom', amount: 5, unit: 'cl', color: '#fafaf9' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Iskold Cola', amount: 12, unit: 'cl', color: '#1c1917' }
+                ],
+                glass: 'Højt glas (Highball)',
+                method: 'Pres limesaften direkte ned i et højt glas fyldt med isterninger og smid de pressede limebåde med ned i glasset. Hæld rommen over, og fyld helt op med cola.',
+                garniture: 'En ekstra skive lime'
+              },
+              {
+                id: 'paloma',
+                name: 'Paloma',
+                tagline: 'En forfriskende mexicansk symfoni af grapefrugt og tequila',
+                category: 'Sprød & Syrlig',
+                color: '#fda4af',
+                required: ['tequila', 'grapefrugtsoda', 'limesaft', 'is'],
+                optional: ['salt', 'lime_frugt'],
+                ingredients: [
+                    { name: 'Tequila Blanco', amount: 5, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Grapefrugtsodavand', amount: 12, unit: 'cl', color: '#fecdd3' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Dyp glassets kant i limesaft og derefter salt for en saltkant (valgfrit). Fyld glasset med is, tilsæt tequila og limesaft, og top op med kold grapefrugtsoda.',
+                garniture: 'En skive lime eller en skive frisk grapefrugt'
+              },
+              {
+                id: 'amaretto_sour',
+                name: 'Amaretto Sour',
+                tagline: 'Cremet sød mandelsmag i skarp syrlig forening',
+                category: 'Sour',
+                color: '#d97706',
+                required: ['amaretto', 'citronsaft', 'sukkersirup', 'is'],
+                optional: ['aeggehvide', 'citron_frugt'],
+                ingredients: [
+                    { name: 'Amaretto Mandellikør', amount: 5, unit: 'cl', color: '#92400e' },
+                    { name: 'Friskpresset citronsaft', amount: 3, unit: 'cl', color: '#fef08a' },
+                    { name: 'Sukkersirup', amount: 1, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Rocks-glas fyldt med is',
+                method: 'Hvis du bruger æggehvide, skal du ryste ingredienserne uden is først (dry-shake). Tilsæt derefter isterninger og ryst hårdt igen i 10 sekunder for maksimal afkøling og skum.',
+                garniture: 'En citronskive eller et cocktailbær'
+              },
+              {
+                id: 'pina_colada',
+                name: 'Piña Colada',
+                tagline: 'Ikonisk caribisk tropisk drøm af kokos og ananas',
+                category: 'Sød & Tropisk',
+                color: '#fef9c3',
+                required: ['lys_rom', 'ananasjuice', 'kokoscreme', 'is'],
+                optional: [],
+                ingredients: [
+                    { name: 'Lys Rom', amount: 5, unit: 'cl', color: '#fafaf9' },
+                    { name: 'Ananasjuice', amount: 10, unit: 'cl', color: '#fef08a' },
+                    { name: 'Kokoscreme / Kokosmælk', amount: 3, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Stort Hurricane- eller vinglas',
+                method: 'Hæld alle ingredienser i en blender eller shaker med masser af knust is. Blend/shake hårdt, indtil konsistensen er helt blød, cremet og ensartet. Hæld op i glasset.',
+                garniture: 'En ananasskive på kanten af glasset'
+              },
+              {
+                id: 'blue_lagoon',
+                name: 'Blue Lagoon',
+                tagline: 'Den ultimative, elektrisk blå pool-drink',
+                category: 'Sød & Frugtig',
+                color: '#06b6d4',
+                required: ['vodka', 'blue_curacao', 'sprite', 'limesaft', 'is'],
+                optional: ['lime_frugt'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Blue Curaçao', amount: 2, unit: 'cl', color: '#0284c7' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Sprite eller Faxe Kondi', amount: 12, unit: 'cl', color: '#e0f2fe' }
+                ],
+                glass: 'Højt glas (Highball)',
+                method: 'Fyld glasset op med isterninger. Hæld vodka, blue curaçao og limesaft i glasset, rør rundt, og top forsigtigt op med kold Sprite eller Faxe Kondi.',
+                garniture: 'En limeskive på kanten'
+              }
+        ];
+
+        let state = {
+            selectedIngredients: {
+                vodka: false, gin: false, lys_rom: false, mørk_rom: false, tequila: false, whiskey: false, prosecco: false, amaretto: false,
+                cointreau: false, kaffelikor: false, aperol: false, campari: false, sod_vermouth: false, blue_curacao: false, baileys: false, brombaerlikor: false, ferskensnaps: false, sukkersirup: false, mangosirup: false, grenadine: false, kokoscreme: false,
+                limesaft: false, citronsaft: false, appelsinjuice: false, tranebaerjuice: false, ananasjuice: false, espresso: false,
+                tonic: false, danskvand: false, lemon_soda: false, ginger_beer: false, cola: false, sprite: false, grapefrugtsoda: false,
+                lime_frugt: false, citron_frugt: false, appelsin_frugt: false, mynte: false, agurk: false, brombaer_frugt: false, kaffeboenner: false, salt: false, sukker: false, aeggehvide: false,
+                is: true // Always checked by default
+            },
+            servings: 1,
+            activeCategory: 'spiritus',
+            selectedDrink: null,
+            isShaking: false,
+            shakeSeconds: 10,
+            audioEnabled: true
+        };
+
+        function handleToggle(id) {
+            state.selectedIngredients[id] = !state.selectedIngredients[id];
+            updateApp();
+        }
+
+        function handleClear() {
+            Object.keys(state.selectedIngredients).forEach(k => {
+                state.selectedIngredients[k] = k === 'is';
+            });
+            state.selectedDrink = null;
+            updateApp();
+        }
+
+        function handleSelectAll() {
+            Object.keys(state.selectedIngredients).forEach(k => {
+                state.selectedIngredients[k] = true;
+            });
+            updateApp();
+        }
+
+        function setCategory(catKey) {
+            state.activeCategory = catKey;
+            renderCategoryTabs();
+            renderIngredients();
+        }
+
+        function selectDrink(drinkId) {
+            const drink = COCKTAIL_DATABASE.find(d => d.id === drinkId);
+            if (drink) {
+                state.selectedDrink = drink;
+                renderRecipeCard();
+            }
+        }
+
+        function changeServings(change) {
+            state.servings = Math.max(1, Math.min(12, state.servings + change));
+            document.getElementById('servings-display').innerText = state.servings;
+            renderRecipeIngredients();
+        }
+
+        function playShakerNoise() {
+            if (!state.audioEnabled) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                
+                const playStroke = (time) => {
+                    const bufferSize = ctx.sampleRate * 0.15;
+                    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(1400, time);
+                    filter.Q.setValueAtTime(4, time);
+
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0, time);
+                    gain.gain.linearRampToValueAtTime(0.12, time + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    noise.start(time);
+                };
+
+                const startTime = ctx.currentTime;
+                for (let i = 0; i < 20; i++) {
+                    playStroke(startTime + i * 0.5);
+                    playStroke(startTime + i * 0.5 + 0.2);
+                }
+            } catch (e) {
+                console.error("Lyd kunne ikke afspilles", e);
+            }
+        }
+
+        function startShakeTimer() {
+            if (state.isShaking) return;
+            state.isShaking = true;
+            state.shakeSeconds = 10;
+            playShakerNoise();
+            
+            const shakeIcon = document.getElementById('shaker-visual');
+            if (shakeIcon) shakeIcon.classList.add('shaking-element');
+
+            const interval = setInterval(() => {
+                state.shakeSeconds--;
+                const timerVal = document.getElementById('shake-timer-val');
+                const progress = document.getElementById('shake-progress');
+                if (timerVal) timerVal.innerText = state.shakeSeconds + 's';
+                if (progress) progress.style.width = `${(state.shakeSeconds / 10) * 100}%`;
+
+                if (state.shakeSeconds <= 0) {
+                    clearInterval(interval);
+                    state.isShaking = false;
+                    if (shakeIcon) shakeIcon.classList.remove('shaking-element');
+                    renderRecipeCard(); // Refresh to default state
+                }
+            }, 1000);
+
+            // Re-render immediately to show active progress bars
+            renderRecipeCard();
+        }
+
+        function generateStrictCustomDrink() {
+            const activeSpirits = INGREDIENT_DATA.spiritus.items.filter(i => state.selectedIngredients[i.id]);
+            const activeLiqueurs = INGREDIENT_DATA.likoer_sirup.items.filter(i => state.selectedIngredients[i.id]);
+            const activeJuices = INGREDIENT_DATA.juice_syre.items.filter(i => state.selectedIngredients[i.id]);
+            const activeMixers = INGREDIENT_DATA.sodavand_mixers.items.filter(i => state.selectedIngredients[i.id]);
+            const activeGarnishes = INGREDIENT_DATA.frugt_pynt.items.filter(i => state.selectedIngredients[i.id]);
+
+            if (activeSpirits.length === 0 && activeLiqueurs.length === 0) {
+                alert('Du skal markere mindst én form for spiritus eller likør for at lave en drink!');
+                return;
+            }
+
+            const builtIngredients = [];
+            let customColor = '#f59e0b';
+
+            if (activeSpirits.length > 0) {
+                builtIngredients.push({ name: activeSpirits[0].name, amount: 5, unit: 'cl', color: '#cbd5e1' });
+                if (activeSpirits[0].id === 'vodka') customColor = '#e2e8f0';
+                if (activeSpirits[0].id === 'gin') customColor = '#e0f2fe';
+                if (activeSpirits[0].id === 'mørk_rom') customColor = '#78350f';
+            } else if (activeLiqueurs.length > 0) {
+                builtIngredients.push({ name: activeLiqueurs[0].name, amount: 4, unit: 'cl', color: '#fca5a5' });
+            }
+
+            const secondaryLiqueurs = activeLiqueurs.filter(l => builtIngredients[0]?.name !== l.name);
+            if (secondaryLiqueurs.length > 0) {
+                builtIngredients.push({ name: secondaryLiqueurs[0].name, amount: 2, unit: 'cl', color: '#ffedd5' });
+            }
+
+            if (activeJuices.length > 0) {
+                builtIngredients.push({ name: activeJuices[0].name, amount: 2.5, unit: 'cl', color: '#bef264' });
+            }
+
+            if (activeMixers.length > 0) {
+                builtIngredients.push({ name: activeMixers[0].name, amount: 10, unit: 'cl', color: '#fef08a' });
+            }
+
+            let drinkName = 'Skræddersyet Bland-selv';
+            if (activeSpirits.length > 0 && activeMixers.length > 0) {
+                drinkName = `${activeSpirits[0].name.replace('Dry ', '')} & ${activeMixers[0].name.split(' ')[0]} Fusion`;
+            } else if (activeSpirits.length > 0 && activeJuices.length > 0) {
+                drinkName = `Frisk ${activeSpirits[0].name.replace('Dry ', '')} Sour`;
+            }
+
+            state.selectedDrink = {
+                id: 'custom_strict_drink',
+                name: drinkName,
+                tagline: 'Skabt udelukkende med dine præcist markerede ingredienser!',
+                category: '100% Eget Design',
+                color: customColor,
+                ingredients: builtIngredients,
+                glass: activeMixers.length > 0 ? 'Højt Highball-glas' : 'Lavt Rocks-glas',
+                method: `Fyld glasset med isterninger. Hæld de valgte alkoholer og eventuelle safter i glasset. Rør godt rundt. Hvis du har valgt en sodavand eller mixer, toppes glasset forsigtigt op med denne til sidst.`,
+                garniture: activeGarnishes.length > 0 ? `Pyntet med ${activeGarnishes[0].name.toLowerCase()}` : 'Efter eget ønske',
+                description: `Denne cocktail er unikt komponeret. Den overholder fuldstændigt dine valg, og indeholder absolut intet andet end det, du har stillet klar på bordet.`
+            };
+
+            renderRecipeCard();
+        }
+
+        function renderCategoryTabs() {
+            const tabsContainer = document.getElementById('category-tabs');
+            tabsContainer.innerHTML = '';
+            Object.entries(INGREDIENT_DATA).forEach(([key, cat]) => {
+                const isActive = state.activeCategory === key;
+                const button = document.createElement('button');
+                button.className = `py-2 text-center rounded-lg font-bold transition duration-200 text-xs flex flex-col items-center justify-center gap-1 ${
+                    isActive ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                }`;
+                button.onclick = () => setCategory(key);
+                button.innerHTML = `
+                    <span class="text-base">${cat.icon}</span>
+                    <span class="text-[9px] hidden md:inline truncate max-w-full px-1">${cat.title.split(' ')[0]}</span>
+                `;
+                tabsContainer.appendChild(button);
+            });
+        }
+
+        function renderIngredients() {
+            const ingredientContainer = document.getElementById('ingredient-list');
+            ingredientContainer.innerHTML = '';
+            
+            INGREDIENT_DATA[state.activeCategory].items.forEach(ing => {
+                const isChecked = state.selectedIngredients[ing.id];
+                const button = document.createElement('button');
+                button.className = `flex items-center justify-between p-3 rounded-xl border text-left transition duration-200 ${
+                    isChecked ? 'bg-amber-500/10 border-amber-500/50 text-amber-200' : 'bg-slate-950/40 border-slate-900 hover:border-slate-800 text-slate-300'
+                }`;
+                button.onclick = () => handleToggle(ing.id);
+                button.innerHTML = `
+                    <span class="text-xs font-semibold truncate pr-2">${ing.name}</span>
+                    <span class="w-4.5 h-4.5 rounded-md flex items-center justify-center border transition-all ${
+                        isChecked ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-800'
+                    }">
+                        ${isChecked ? `
+                        <svg class="w-3 h-3 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        </svg>` : ''}
+                    </span>
+                `;
+                ingredientContainer.appendChild(button);
+            });
+        }
+
+        function renderMatchingCocktails() {
+            const container = document.getElementById('matching-container');
+            container.innerHTML = '';
+
+            const matchedDrinks = COCKTAIL_DATABASE.filter(drink => {
+                return drink.required.every(ingId => state.selectedIngredients[ingId] === true);
+            });
+
+            const activeCountSpan = document.getElementById('active-count');
+            const totalSelected = Object.values(state.selectedIngredients).filter(Boolean).length;
+            if (activeCountSpan) activeCountSpan.innerText = totalSelected;
+
+            if (matchedDrinks.length > 0) {
+                matchedDrinks.forEach(drink => {
+                    const isSelected = state.selectedDrink && state.selectedDrink.id === drink.id;
+                    const button = document.createElement('button');
+                    button.className = `px-3 py-2 text-xs font-bold rounded-xl border transition-all ${
+                        isSelected
+                            ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/10'
+                            : 'bg-slate-950 hover:bg-slate-900 text-emerald-300 border-slate-900'
+                    }`;
+                    button.onclick = () => selectDrink(drink.id);
+                    button.innerText = drink.name;
+                    container.appendChild(button);
+                });
+
+                // Auto-select first matching drink if none currently matches / exists
+                if (!state.selectedDrink && matchedDrinks.length > 0) {
+                    selectDrink(matchedDrinks[0].id);
+                }
+            } else {
+                container.innerHTML = `
+                    <div class="p-4 bg-slate-950/40 rounded-2xl border border-slate-900 text-xs text-slate-400 w-full">
+                        <p class="italic">Der er ingen klassiske cocktails i vores database, der udelukkende bruger de ingredienser du har markeret lige nu. Prøv at tilføje baser som f.eks. **Vodka**, **Limesaft**, **Sukkersirup** og **Is** for at låse op for drinks, eller tryk på **Bland-selv AI Bartenderen** til venstre!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderRecipeIngredients() {
+            const container = document.getElementById('recipe-ingredients');
+            if (!container || !state.selectedDrink) return;
+
+            container.innerHTML = '';
+            state.selectedDrink.ingredients.forEach(ing => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'flex justify-between items-center p-3 rounded-xl border bg-slate-950/45 border-slate-900';
+                
+                // Calculate scaled amount
+                const displayAmount = ing.unit === 'cl' ? `${ing.amount * state.servings} cl` : `${ing.amount * state.servings} ${ing.unit}`;
+                
+                itemDiv.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full" style="background-color: ${ing.color || '#f59e0b'}"></span>
+                        <span class="text-xs sm:text-sm font-semibold">${ing.name}</span>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded text-slate-100 bg-slate-900">
+                        ${displayAmount}
+                    </span>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function renderRecipeCard() {
+            const container = document.getElementById('recipe-card-container');
+            if (!state.selectedDrink) {
+                container.innerHTML = `
+                    <div class="bg-slate-900/20 border border-dashed border-slate-800 rounded-3xl p-12 text-center text-slate-500 flex flex-col items-center justify-center min-h-[400px]">
+                      <span class="text-5xl mb-4">🍹</span>
+                      <h3 className="text-lg font-bold text-slate-400 mb-1">Ingen cocktail valgt endnu</h3>
+                      <p class="text-xs max-w-sm">
+                        Marker de ingredienser du har stående på dit bord lige nu. Systemet frasorterer alt andet, så du kun får forslag, du rent faktisk kan lave!
+                      </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const drink = state.selectedDrink;
+
+            // Generate glass layers
+            const glassLayers = drink.ingredients.map(ing => `
+                <div class="w-full transition-all duration-1000" style="height: ${100 / drink.ingredients.length}%; background-color: ${ing.color || '#94a3b8'}; opacity: 0.85" title="${ing.name}"></div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-gradient-to-b from-slate-900 to-slate-900/80 border border-slate-850 rounded-3xl overflow-hidden shadow-2xl relative">
+                    <div class="p-6 sm:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
+                            
+                            <!-- Cocktail Text Info -->
+                            <div class="md:col-span-8">
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="text-xs uppercase font-extrabold tracking-wider text-amber-500 px-2.5 py-1 bg-amber-500/10 rounded-full border border-amber-500/20">
+                                        ${drink.category}
+                                    </span>
+                                    <span class="text-xs text-slate-400 bg-slate-950 px-2.5 py-1 rounded-md border border-slate-900">
+                                        🥃 Glas: ${drink.glass}
+                                    </span>
+                                </div>
+                                <h2 class="text-2xl sm:text-3xl font-black text-slate-100">${drink.name}</h2>
+                                <p class="text-sm text-slate-400 mt-2 italic">"${drink.tagline}"</p>
+                            </div>
+
+                            <!-- Interactive Glass Visualizer -->
+                            <div class="md:col-span-4 flex justify-center">
+                                <div class="w-24 h-32 relative border-l-4 border-r-4 border-b-4 border-slate-700 rounded-b-2xl flex flex-col-reverse p-1 bg-slate-950/40 overflow-hidden">
+                                    ${glassLayers}
+                                    <!-- Ice representation inside glass -->
+                                    <div class="absolute inset-0 flex flex-wrap items-center justify-around p-2 pointer-events-none opacity-40">
+                                        <span class="w-5 h-5 bg-white/70 rounded-md rotate-12"></span>
+                                        <span class="w-4 h-4 bg-white/80 rounded-sm -rotate-12"></span>
+                                        <span class="w-5 h-5 bg-white/60 rounded-md rotate-45"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Servings Adjuster -->
+                        <div class="bg-slate-950/60 rounded-2xl p-4 mb-6 border border-slate-900 flex justify-between items-center">
+                            <div>
+                                <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400">Antal Serveringer</h4>
+                                <p class="text-[10px] text-slate-500">Mængderne herunder tilpasser sig automatisk</p>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                                <button 
+                                    onclick="changeServings(-1)"
+                                    class="w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
+                                >
+                                    -
+                                </button>
+                                <span class="text-lg font-bold w-6 text-center text-amber-400" id="servings-display">${state.servings}</span>
+                                <button 
+                                    onclick="changeServings(1)"
+                                    class="w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
+                                >
+                                    +
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Scaled Ingredients Container -->
+                        <div class="mb-6">
+                            <h3 class="text-xs uppercase font-bold tracking-wider text-slate-400 mb-3">Råvarer der skal bruges (og intet andet!)</h3>
+                            <div class="grid gap-2" id="recipe-ingredients">
+                                <!-- Hydrated in renderRecipeIngredients() -->
+                            </div>
+                        </div>
+
+                        <!-- Method of preparation -->
+                        <div class="p-4 bg-slate-950/40 rounded-2xl border border-slate-900 mb-6 text-xs sm:text-sm">
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-1.5">Fremgangsmåde</h4>
+                            <p class="text-slate-300 leading-relaxed">${drink.method}</p>
+                            ${drink.garniture ? `
+                            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mt-4 mb-1.5">Anbefalet pynt</h4>
+                            <p class="text-slate-300">${drink.garniture}</p>
+                            ` : ''}
+                        </div>
+
+                        <!-- Interactive Shaking Module -->
+                        <div class="border-t border-slate-900 pt-6 mt-6">
+                            <div class="flex flex-col sm:flex-row items-center gap-5 bg-slate-950/70 p-5 rounded-2xl border border-amber-500/10">
+                                <div class="relative">
+                                    <div id="shaker-visual" class="w-16 h-16 bg-gradient-to-b from-slate-300 to-slate-500 rounded-lg flex items-center justify-center shadow-lg relative ${state.isShaking ? 'shaking-element' : ''}">
+                                        <div class="absolute top-0 w-8 h-2 bg-slate-100 rounded"></div>
+                                        <div class="absolute top-2 w-12 h-3 bg-slate-200 rounded"></div>
+                                        <span class="text-slate-900 font-extrabold text-[10px]">SHAKE</span>
+                                    </div>
+                                    ${state.isShaking ? `
+                                    <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                                    </span>
+                                    ` : ''}
+                                </div>
+
+                                <div class="flex-1 text-center sm:text-left">
+                                    <h4 class="font-extrabold text-slate-200 text-xs">Skal den rystes kold?</h4>
+                                    <p class="text-[10px] text-slate-400 mt-0.5">Ryst i præcis 10 sekunder for den perfekte temperatur og skum. Klik for en sjov lyd-shaker!</p>
+                                    
+                                    ${state.isShaking ? `
+                                    <div class="mt-3 flex items-center gap-3">
+                                        <div class="h-1.5 flex-1 bg-slate-800 rounded-full overflow-hidden">
+                                            <div id="shake-progress" class="h-full bg-amber-500 transition-all duration-1000 ease-linear" style="width: ${(state.shakeSeconds / 10) * 100}%"></div>
+                                        </div>
+                                        <span id="shake-timer-val" class="text-xs font-bold text-amber-400">${state.shakeSeconds}s</span>
+                                    </div>
+                                    ` : `
+                                    <button
+                                        onclick="startShakeTimer()"
+                                        class="mt-3 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs rounded-lg transition-all duration-200 active:scale-95 shadow-md"
+                                    >
+                                        Ryst med Shaker-lyd 🔊
+                                    </button>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            `;
+
+            renderRecipeIngredients();
+        }
+
+        function updateApp() {
+            renderMatchingCocktails();
+            renderRecipeCard();
+        }
+
+        // Initialize application on window load
+        window.onload = function() {
+            setCategory('spiritus');
+            updateApp();
+        };
+    </script>
+</body>
+</html>

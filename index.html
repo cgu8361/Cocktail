@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="da" class="scroll-smooth">
+<html lang="da" class="scroll-smooth h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Cocktail Maker</title>
     <!-- Tailwind CSS for modern premium styling -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -20,10 +20,17 @@
             }
         }
     </script>
-    <!-- Custom styling for animations and glassmorphism scrollbars -->
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Custom styling for advanced scrollbars & micro-interactions -->
     <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom slim scrollbar for desktop lists */
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
+            height: 6px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
             background: rgba(2, 6, 23, 0.4);
@@ -53,10 +60,23 @@
         .shaking-element {
             animation: shake 0.15s infinite;
         }
+        /* Tap effect */
+        .btn-tap-effect:active {
+            transform: scale(0.97);
+        }
+        /* Soft element pop-in */
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
+<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500 selection:text-slate-950">
 
+    <!-- Superkompakt Header -->
     <header class="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -70,21 +90,21 @@
                 </div>
             </div>
             
-            <!-- Quick Stats & General Controls -->
+            <!-- Quick Controls -->
             <div class="flex items-center gap-3 w-full md:w-auto justify-end">
                 <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-900 text-xs text-slate-300 font-semibold flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full"></span>
-                    Aktive varer: <span id="active-count">1</span>
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    Aktive varer: <span id="active-count" class="text-amber-400">1</span>
                 </div>
                 <button
                     onclick="handleClear()"
-                    class="px-3.5 py-2 text-xs font-bold text-slate-400 bg-slate-900 hover:bg-slate-850 rounded-xl border border-slate-800 transition active:scale-95"
+                    class="btn-tap-effect px-3.5 py-2 text-xs font-bold text-slate-400 bg-slate-900 hover:bg-slate-850 rounded-xl border border-slate-800 transition duration-150"
                 >
                     Nulstil bar
                 </button>
                 <button
                     onclick="handleSelectAll()"
-                    class="px-3 py-2 text-xs font-bold text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 rounded-xl border border-amber-500/20 transition active:scale-95"
+                    class="btn-tap-effect px-3 py-2 text-xs font-bold text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 rounded-xl border border-amber-500/20 transition duration-150"
                 >
                     Vælg alt
                 </button>
@@ -101,12 +121,12 @@
                     <span>👉</span> Marker præcis hvad du har:
                 </h2>
 
-                <!-- Kategori-faner -->
+                <!-- Kategori-faner i grid -->
                 <div class="grid grid-cols-5 gap-1 mb-5 bg-slate-950 p-1 rounded-xl border border-slate-900" id="category-tabs">
                     <!-- Hydrated via JavaScript -->
                 </div>
 
-                <!-- Aktiv ingrediensliste -->
+                <!-- Aktiv ingrediensliste med scroll -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar" id="ingredient-list">
                     <!-- Hydrated via JavaScript -->
                 </div>
@@ -124,9 +144,9 @@
                         </p>
                         <button
                             onclick="generateStrictCustomDrink()"
-                            class="mt-3.5 px-4 py-2 text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl transition duration-150 shadow-lg shadow-amber-500/10"
+                            class="btn-tap-effect mt-3.5 px-4 py-2 text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 rounded-xl transition duration-150 shadow-lg shadow-amber-500/10"
                         >
-                            Brug kun mine valgte ingredienser ✨
+                          Brug kun mine valgte ingredienser ✨
                         </button>
                     </div>
                 </div>
@@ -141,27 +161,26 @@
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
                     <span>📋</span> Matchende Cocktails (Kan laves nu med de valgte ingredienser)
                 </h2>
-
                 <div class="flex flex-wrap gap-2" id="matching-container">
                     <!-- Hydrated via JavaScript -->
                 </div>
             </div>
 
-            <!-- Aktiv Cocktail Recipe Panel (Dynamic) -->
+            <!-- Aktiv Cocktail Recipe Panel -->
             <div id="recipe-card-container">
-                <!-- Hydrated via JavaScript (Recipe details or empty state) -->
+                <!-- Hydrated via JavaScript -->
             </div>
 
         </div>
 
     </main>
 
-    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500 mt-auto">
         <p>Bland altid med is og sans for detaljerne. Skål!</p>
     </footer>
 
     <script>
-        // Full Ingredient Database
+        // Fuld liste over ingredienser opdelt i kategorier
         const INGREDIENT_DATA = {
             spiritus: {
                 title: 'Spiritus & Alkohol',
@@ -190,7 +209,7 @@
                     { id: 'baileys', name: 'Baileys Irish Cream' },
                     { id: 'brombaerlikor', name: 'Brombærlikør' },
                     { id: 'ferskensnaps', name: 'Ferskensnaps / Ferskenlikør' },
-                    { id: 'sukkersirup', name: 'Sukkersirup (Vand & Sukker)' },
+                    { id: 'sukkersirup', name: 'Sukkersirup' },
                     { id: 'mangosirup', name: 'Mangosirup' },
                     { id: 'grenadine', name: 'Grenadine' },
                     { id: 'kokoscreme', name: 'Kokoscreme / Kokosmælk' }
@@ -235,12 +254,12 @@
                     { id: 'salt', name: 'Salt' },
                     { id: 'sukker', name: 'Sukker / Rørsukker' },
                     { id: 'aeggehvide', name: 'Æggehvide' },
-                    { id: 'is', name: 'Isterninger (Helt essentiel)' }
+                    { id: 'is', name: 'Isterninger (Essentielt)' }
                 ]
             }
         };
 
-        // Complete Cocktail Database (30 Classics)
+        // Cocktail Database med 20 klassikere
         const COCKTAIL_DATABASE = [
             {
                 id: 'margarita',
@@ -256,7 +275,7 @@
                     { name: 'Friskpresset limesaft', amount: 2.5, unit: 'cl', color: '#bef264' }
                 ],
                 glass: 'Margaritaglas eller Rocks-glas',
-                method: 'Kør en limebåd rundt om kanten af glasset og dyp det i salt. Ryst alle ingredienser hårdt med masser av is, og si op i det saltede glas.',
+                method: 'Kør en limebåd rundt om kanten af glasset og dyp det i salt. Ryst alle ingredienser hårdt med masser af is, og si op i det saltede glas.',
                 garniture: 'En frisk limeskive'
             },
             {
@@ -274,7 +293,7 @@
                     { name: 'Danskvand', amount: 6, unit: 'cl', color: '#e0f2fe' }
                 ],
                 glass: 'Højt Highball-glas',
-                method: 'Muddle sukker, limesaft og mynteblade forsigtigt direkte i bunden af glasset (mynte må ikke moses til ukrudt). Fyld op med knust is, tilsæt rom og rør rundt. Top med danskvand.',
+                method: 'Muddle sukker, limesaft og mynteblade forsigtigt direkte i bunden af glasset. Fyld op med knust is, tilsæt rom og rør rundt. Top med danskvand.',
                 garniture: 'En flot, frisk myntekvist og en limeskive'
             },
             {
@@ -291,7 +310,7 @@
                     { name: 'Frisk, varm espresso', amount: 3, unit: 'cl', color: '#18181b' }
                 ],
                 glass: 'Afkølet Coupe- eller Martiniglas',
-                method: 'Ryst alle ingredienser voldsomt i en shaker med masser af is in mindst 12 sekunder. Det er vigtigt at espressoen er nylavet, da varmen danner det ikoniske, cremede skumhoved. Si over i glasset.',
+                method: 'Ryst alle ingredienser voldsomt i en shaker med masser af is i mindst 12 sekunder. Det er vigtigt at espressoen er nylavet, da varmen danner det ikoniske, cremede skumhoved. Si over i glasset.',
                 garniture: 'Tre kaffebønner på skummet i stjerneform'
             },
             {
@@ -344,8 +363,8 @@
                 glass: 'Stort, flot vinglas',
                 method: 'Fyld glasset til kanten med isterninger. Byg drinken direkte i glasset i denne rækkefølge: Hæld først Prosecco i, derefter Aperol i en cirkulær bevægelse, og top af med danskvand.',
                 garniture: 'En saftig, halv appelsinskive'
-              },
-              {
+            },
+            {
                 id: 'gin_and_tonic',
                 name: 'Klassisk Gin & Tonic',
                 tagline: 'Det ultimative, enkle og sprøde makkerpar',
@@ -360,8 +379,8 @@
                 glass: 'Ballonglas (Copa) eller Highball',
                 method: 'Fyld glasset fuldstændig med store isterninger. Hæld ginnen over isen, og hæld derefter langsomt din tonic ned langs siden af glasset for at skåne kulsyren.',
                 garniture: 'En tynd skive agurk eller en limebåd'
-              },
-              {
+            },
+            {
                 id: 'dark_n_stormy',
                 name: 'Dark \'n\' Stormy',
                 tagline: 'Krydret ingefærøl med et tungt og stormfuldt rom-låg',
@@ -377,8 +396,8 @@
                 glass: 'Highball-glas fyldt med is',
                 method: 'Fyld et glas med is. Hæld limesaft og kold ginger beer i glasset og rør let rundt. Hæld derefter langsomt den mørke rom ud over overfladen, så den danner et mørkt lag i toppen.',
                 garniture: 'En flot limebåd'
-              },
-              {
+            },
+            {
                 id: 'negroni',
                 name: 'Negroni',
                 tagline: 'Klassisk italiensk bitter-sød mesterværk',
@@ -394,8 +413,8 @@
                 glass: 'Rocks-glas',
                 method: 'Hæld alle tre lige dele ingredienser direkte i et glas fyldt med store, faste isterninger. Rør grundigt rundt i 20-30 sekunder for at køle og udvande drinken en lille smule til perfekt balance.',
                 garniture: 'En tynd appelsinskal, som vrides let over glasset for at frigive olier'
-              },
-              {
+            },
+            {
                 id: 'daiquiri',
                 name: 'Klassisk Daiquiri',
                 tagline: 'Minimalistisk, skarp og elegant caribisk rom-syre',
@@ -443,7 +462,7 @@
                 ],
                 glass: 'Martiniglas (afkølet)',
                 method: 'Shake alle fire flydende ingredienser hårdt med rigeligt is i 10 sekunder. Si forsigtigt over i et afkølet martiniglas uden isterninger.',
-                garniture: 'Et stykke appelsinskal (vrid det over en tændstik/lighter mod glasset for flamberet olie)'
+                garniture: 'Et stykke appelsinskal vredet let'
               },
               {
                 id: 'tom_collins',
@@ -563,7 +582,7 @@
                     { name: 'Kokoscreme / Kokosmælk', amount: 3, unit: 'cl', color: '#ffffff' }
                 ],
                 glass: 'Stort Hurricane- eller vinglas',
-                method: 'Hæld alle ingredienser i en blender eller shaker med masser af knust is. Blend/shake hårdt, indtil konsistensen er helt blød, cremet og ensartet. Hæld op i glasset.',
+                method: 'Hæld alle ingredienser i en blender eller shaker med masser of knust is. Blend/shake hårdt, indtil konsistensen er helt blød, cremet og ensartet. Hæld op i glasset.',
                 garniture: 'En ananasskive på kanten af glasset'
               },
               {
@@ -593,7 +612,7 @@
                 limesaft: false, citronsaft: false, appelsinjuice: false, tranebaerjuice: false, ananasjuice: false, espresso: false,
                 tonic: false, danskvand: false, lemon_soda: false, ginger_beer: false, cola: false, sprite: false, grapefrugtsoda: false,
                 lime_frugt: false, citron_frugt: false, appelsin_frugt: false, mynte: false, agurk: false, brombaer_frugt: false, kaffeboenner: false, salt: false, sukker: false, aeggehvide: false,
-                is: true // Always checked by default
+                is: true // Checked by default
             },
             servings: 1,
             activeCategory: 'spiritus',
@@ -630,10 +649,11 @@
         }
 
         function selectDrink(drinkId) {
-            const drink = COCKTAIL_DATABASE.find(d => d.id === drinkId);
+            const drink = COCKTAIL_DATABASE.find(d => d.id === drinkId) || (state.selectedDrink && state.selectedDrink.id === drinkId ? state.selectedDrink : null);
             if (drink) {
                 state.selectedDrink = drink;
                 renderRecipeCard();
+                renderMatchingCocktails(); // Sørger for, at listens aktive baggrund opdateres øjeblikkeligt ved klik!
             }
         }
 
@@ -707,11 +727,10 @@
                     clearInterval(interval);
                     state.isShaking = false;
                     if (shakeIcon) shakeIcon.classList.remove('shaking-element');
-                    renderRecipeCard(); // Refresh to default state
+                    renderRecipeCard();
                 }
             }, 1000);
 
-            // Re-render immediately to show active progress bars
             renderRecipeCard();
         }
 
@@ -723,7 +742,6 @@
             const activeGarnishes = INGREDIENT_DATA.frugt_pynt.items.filter(i => state.selectedIngredients[i.id]);
 
             if (activeSpirits.length === 0 && activeLiqueurs.length === 0) {
-                alert('Du skal markere mindst én form for spiritus eller likør for at lave en drink!');
                 return;
             }
 
@@ -767,7 +785,7 @@
                 color: customColor,
                 ingredients: builtIngredients,
                 glass: activeMixers.length > 0 ? 'Højt Highball-glas' : 'Lavt Rocks-glas',
-                method: `Fyld glasset med isterninger. Hæld de valgte alkoholer og eventuelle safter i glasset. Rør godt rundt. Hvis du har valgt en sodavand eller mixer, toppes glasset forsigtigt op med denne til sidst.`,
+                method: `Fyld glassets bund med isterninger. Hæld de valgte alkoholer og eventuelle safter i glasset. Rør godt rundt. Hvis du har valgt en sodavand eller mixer, toppes glasset forsigtigt op med denne til sidst.`,
                 garniture: activeGarnishes.length > 0 ? `Pyntet med ${activeGarnishes[0].name.toLowerCase()}` : 'Efter eget ønske',
                 description: `Denne cocktail er unikt komponeret. Den overholder fuldstændigt dine valg, og indeholder absolut intet andet end det, du har stillet klar på bordet.`
             };
@@ -777,12 +795,17 @@
 
         function renderCategoryTabs() {
             const tabsContainer = document.getElementById('category-tabs');
+            if (!tabsContainer) return;
             tabsContainer.innerHTML = '';
+            
             Object.entries(INGREDIENT_DATA).forEach(([key, cat]) => {
                 const isActive = state.activeCategory === key;
                 const button = document.createElement('button');
+                
                 button.className = `py-2 text-center rounded-lg font-bold transition duration-200 text-xs flex flex-col items-center justify-center gap-1 ${
-                    isActive ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    isActive 
+                        ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10' 
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                 }`;
                 button.onclick = () => setCategory(key);
                 button.innerHTML = `
@@ -795,23 +818,29 @@
 
         function renderIngredients() {
             const ingredientContainer = document.getElementById('ingredient-list');
+            if (!ingredientContainer) return;
             ingredientContainer.innerHTML = '';
-            
-            INGREDIENT_DATA[state.activeCategory].items.forEach(ing => {
+
+            const itemsToRender = INGREDIENT_DATA[state.activeCategory].items;
+
+            itemsToRender.forEach(ing => {
                 const isChecked = state.selectedIngredients[ing.id];
                 const button = document.createElement('button');
-                button.className = `flex items-center justify-between p-3 rounded-xl border text-left transition duration-200 ${
-                    isChecked ? 'bg-amber-500/10 border-amber-500/50 text-amber-200' : 'bg-slate-950/40 border-slate-900 hover:border-slate-800 text-slate-300'
+                
+                button.className = `btn-tap-effect flex items-center justify-between p-3 rounded-xl border text-left transition duration-200 ${
+                    isChecked 
+                        ? 'bg-amber-500/20 border-amber-500/60 text-amber-200 font-bold' 
+                        : 'bg-slate-950/40 border-slate-900 hover:border-slate-800 text-slate-300'
                 }`;
                 button.onclick = () => handleToggle(ing.id);
                 button.innerHTML = `
                     <span class="text-xs font-semibold truncate pr-2">${ing.name}</span>
-                    <span class="w-4.5 h-4.5 rounded-md flex items-center justify-center border transition-all ${
+                    <span class="w-5 h-5 rounded-md flex items-center justify-center border transition-all ${
                         isChecked ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-800'
                     }">
                         ${isChecked ? `
-                        <svg class="w-3 h-3 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        <svg class="w-3.5 h-3.5 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M5 13l4 4L19 7" />
                         </svg>` : ''}
                     </span>
                 `;
@@ -821,38 +850,40 @@
 
         function renderMatchingCocktails() {
             const container = document.getElementById('matching-container');
+            if (!container) return;
+
             container.innerHTML = '';
 
+            // Strict Perfect Matches
             const matchedDrinks = COCKTAIL_DATABASE.filter(drink => {
                 return drink.required.every(ingId => state.selectedIngredients[ingId] === true);
             });
 
-            const activeCountSpan = document.getElementById('active-count');
             const totalSelected = Object.values(state.selectedIngredients).filter(Boolean).length;
-            if (activeCountSpan) activeCountSpan.innerText = totalSelected;
+            document.getElementById('active-count').innerText = totalSelected;
 
             if (matchedDrinks.length > 0) {
                 matchedDrinks.forEach(drink => {
                     const isSelected = state.selectedDrink && state.selectedDrink.id === drink.id;
                     const button = document.createElement('button');
-                    button.className = `px-3 py-2 text-xs font-bold rounded-xl border transition-all ${
+                    button.className = `btn-tap-effect px-3 py-2 text-xs font-bold rounded-xl border transition-all ${
                         isSelected
                             ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/10'
                             : 'bg-slate-950 hover:bg-slate-900 text-emerald-300 border-slate-900'
                     }`;
                     button.onclick = () => selectDrink(drink.id);
-                    button.innerText = drink.name;
+                    button.innerHTML = `<span>${drink.name}</span>`;
                     container.appendChild(button);
                 });
 
-                // Auto-select first matching drink if none currently matches / exists
+                // Auto-select first matching drink if none currently matches/exists
                 if (!state.selectedDrink && matchedDrinks.length > 0) {
                     selectDrink(matchedDrinks[0].id);
                 }
             } else {
                 container.innerHTML = `
                     <div class="p-4 bg-slate-950/40 rounded-2xl border border-slate-900 text-xs text-slate-400 w-full">
-                        <p class="italic">Der er ingen klassiske cocktails i vores database, der udelukkende bruger de ingredienser du har markeret lige nu. Prøv at tilføje baser som f.eks. **Vodka**, **Limesaft**, **Sukkersirup** og **Is** for at låse op for drinks, eller tryk på **Bland-selv AI Bartenderen** til venstre!</p>
+                        <p class="italic">Der er ingen klassiske cocktails i vores database, der udelukkende bruger de ingredienser, du har markeret lige nu. Tilføj flere varer for at åbne op for opskrifter!</p>
                     </div>
                 `;
             }
@@ -885,13 +916,15 @@
 
         function renderRecipeCard() {
             const container = document.getElementById('recipe-card-container');
+            if (!container) return;
+
             if (!state.selectedDrink) {
                 container.innerHTML = `
                     <div class="bg-slate-900/20 border border-dashed border-slate-800 rounded-3xl p-12 text-center text-slate-500 flex flex-col items-center justify-center min-h-[400px]">
                       <span class="text-5xl mb-4">🍹</span>
-                      <h3 className="text-lg font-bold text-slate-400 mb-1">Ingen cocktail valgt endnu</h3>
+                      <h3 class="text-lg font-bold text-slate-400 mb-1">Ingen cocktail valgt endnu</h3>
                       <p class="text-xs max-w-sm">
-                        Marker de ingredienser du har stående på dit bord lige nu. Systemet frasorterer alt andet, så du kun får forslag, du rent faktisk kan lave!
+                        Marker de ingredienser du har stående på dit bord til venstre. Systemet frasorterer alt andet, så du kun får forslag, du kan lave 100% fejlfrit!
                       </p>
                     </div>
                 `;
@@ -900,13 +933,13 @@
 
             const drink = state.selectedDrink;
 
-            // Generate glass layers
+            // Generate visual layered colors inside glass representation
             const glassLayers = drink.ingredients.map(ing => `
                 <div class="w-full transition-all duration-1000" style="height: ${100 / drink.ingredients.length}%; background-color: ${ing.color || '#94a3b8'}; opacity: 0.85" title="${ing.name}"></div>
             `).join('');
 
             container.innerHTML = `
-                <div class="bg-gradient-to-b from-slate-900 to-slate-900/80 border border-slate-850 rounded-3xl overflow-hidden shadow-2xl relative">
+                <div class="bg-gradient-to-b from-slate-900 to-slate-900/80 border border-slate-850 rounded-3xl overflow-hidden shadow-2xl relative animate-pop-in">
                     <div class="p-6 sm:p-8">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
                             
@@ -947,14 +980,14 @@
                             <div class="flex items-center gap-3 bg-slate-900 p-1 rounded-xl border border-slate-800">
                                 <button 
                                     onclick="changeServings(-1)"
-                                    class="w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
+                                    class="btn-tap-effect w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
                                 >
                                     -
                                 </button>
                                 <span class="text-lg font-bold w-6 text-center text-amber-400" id="servings-display">${state.servings}</span>
                                 <button 
                                     onclick="changeServings(1)"
-                                    class="w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
+                                    class="btn-tap-effect w-8 h-8 rounded-lg bg-slate-850 hover:bg-slate-800 font-bold text-slate-200 transition flex items-center justify-center text-lg"
                                 >
                                     +
                                 </button>
@@ -1010,7 +1043,7 @@
                                     ` : `
                                     <button
                                         onclick="startShakeTimer()"
-                                        class="mt-3 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs rounded-lg transition-all duration-200 active:scale-95 shadow-md"
+                                        class="btn-tap-effect mt-3 px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs rounded-lg transition-all duration-200 shadow-md"
                                     >
                                         Ryst med Shaker-lyd 🔊
                                     </button>
@@ -1027,6 +1060,7 @@
         }
 
         function updateApp() {
+            renderIngredients(); // TILFØJET: Gen-tegner ingrediensvælgeren øjeblikkeligt, så checkbox og markering skifter med det samme!
             renderMatchingCocktails();
             renderRecipeCard();
         }

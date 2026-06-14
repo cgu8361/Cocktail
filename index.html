@@ -21,7 +21,7 @@
         }
     </script>
     <!-- Google Fonts - Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Custom styling for advanced scrollbars & micro-interactions -->
     <style>
         body {
@@ -76,7 +76,7 @@
 </head>
 <body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500 selection:text-slate-950">
 
-    <!-- Superkompakt Header -->
+    <!-- Strømlinet Header uden underoverskrift -->
     <header class="border-b border-slate-900 bg-slate-900/40 backdrop-blur-md sticky top-0 z-50 px-4 py-4">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
@@ -90,7 +90,7 @@
                 </div>
             </div>
             
-            <!-- Quick Controls -->
+            <!-- Hurtig-kontrol -->
             <div class="flex items-center gap-3 w-full md:w-auto justify-end">
                 <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-900 text-xs text-slate-300 font-semibold flex items-center gap-2">
                     <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
@@ -180,7 +180,7 @@
     </footer>
 
     <script>
-        // Fuld liste over ingredienser opdelt i kategorier
+        // Fuld liste over ingredienser opdelt i kategorier - Udvidet for at understøtte de nye drinks
         const INGREDIENT_DATA = {
             spiritus: {
                 title: 'Spiritus & Alkohol',
@@ -193,7 +193,9 @@
                     { id: 'tequila', name: 'Tequila Blanco' },
                     { id: 'whiskey', name: 'Bourbon / Whiskey' },
                     { id: 'prosecco', name: 'Prosecco / Mousserende Vin' },
-                    { id: 'amaretto', name: 'Amaretto (Mandellikør)' }
+                    { id: 'amaretto', name: 'Amaretto (Mandellikør)' },
+                    { id: 'jaegermeister', name: 'Jägermeister' },
+                    { id: 'cuba_caramel', name: 'Cuba Caramel' }
                 ]
             },
             likoer_sirup: {
@@ -209,6 +211,9 @@
                     { id: 'baileys', name: 'Baileys Irish Cream' },
                     { id: 'brombaerlikor', name: 'Brombærlikør' },
                     { id: 'ferskensnaps', name: 'Ferskensnaps / Ferskenlikør' },
+                    { id: 'licor_43', name: 'Licor 43 (Vaniljelikør)' },
+                    { id: 'pisang_ambon', name: 'Pisang Ambon' },
+                    { id: 'bananlikoer', name: 'Bananlikør' },
                     { id: 'sukkersirup', name: 'Sukkersirup' },
                     { id: 'mangosirup', name: 'Mangosirup' },
                     { id: 'grenadine', name: 'Grenadine' },
@@ -224,7 +229,9 @@
                     { id: 'appelsinjuice', name: 'Appelsinjuice' },
                     { id: 'tranebaerjuice', name: 'Tranebærjuice' },
                     { id: 'ananasjuice', name: 'Ananasjuice' },
-                    { id: 'espresso', name: 'Espresso / Stærk Kaffe' }
+                    { id: 'espresso', name: 'Espresso / Stærk Kaffe' },
+                    { id: 'kakaomaelk', name: 'Kakaomælk' },
+                    { id: 'flode', name: 'Piskefløde' }
                 ]
             },
             sodavand_mixers: {
@@ -237,14 +244,16 @@
                     { id: 'ginger_beer', name: 'Ginger Beer (Ingefærøl)' },
                     { id: 'cola', name: 'Cola' },
                     { id: 'sprite', name: 'Sprite / Faxe Kondi' },
-                    { id: 'grapefrugtsoda', name: 'Grapefrugtsodavand' }
+                    { id: 'grapefrugtsoda', name: 'Grapefrugtsodavand' },
+                    { id: 'roed_sodavand', name: 'Rød Sodavand' },
+                    { id: 'groen_sodavand', name: 'Grøn Sport Sodavand' }
                 ]
             },
             frugt_pynt: {
                 title: 'Frugt, Urter & Is',
                 icon: '🌿',
                 items: [
-                    { id: 'lime_frugt', name: 'Friske Limeskiver / Limebåde' },
+                    { id: 'lime_frugt', name: 'Friske Limeskiver' },
                     { id: 'citron_frugt', name: 'Frisk Citron' },
                     { id: 'appelsin_frugt', name: 'Frisk Appelsin' },
                     { id: 'mynte', name: 'Friske Mynteblade' },
@@ -259,7 +268,7 @@
             }
         };
 
-        // Cocktail Database med 20 klassikere
+        // Opdateret database med nu 40 cocktails - inklusiv de absolut største hits fra Drinksdatabasen.dk
         const COCKTAIL_DATABASE = [
             {
                 id: 'margarita',
@@ -267,6 +276,7 @@
                 tagline: 'Den syrlige, salte mexicanske legende',
                 category: 'Syrlig & Kraftig',
                 color: '#a7f3d0',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
                 required: ['tequila', 'cointreau', 'limesaft', 'is'],
                 optional: ['salt', 'lime_frugt'],
                 ingredients: [
@@ -284,6 +294,7 @@
                 tagline: 'Cubansk mynte-friskhed direkte i glasset',
                 category: 'Frisk & Læskende',
                 color: '#86efac',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/kfTwolqTWkhCBIqv.jpg',
                 required: ['lys_rom', 'mynte', 'limesaft', 'sukker', 'danskvand', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -302,6 +313,7 @@
                 tagline: 'Fløjlsblød, mørk og utroligt opkvikkende',
                 category: 'Intens & Fyldig',
                 color: '#451a03',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/EwUMylTrYWNduwwt.jpg',
                 required: ['vodka', 'kaffelikor', 'espresso', 'is'],
                 optional: ['sukkersirup', 'kaffeboenner'],
                 ingredients: [
@@ -319,6 +331,7 @@
                 tagline: 'Klassisk balance mellem det sure, det søde og et cremet skumlåg',
                 category: 'Klassisk Sour',
                 color: '#f59e0b',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/uBIgmPzDJpheVVYr.jpg',
                 required: ['whiskey', 'citronsaft', 'sukkersirup', 'is'],
                 optional: ['aeggehvide', 'citron_frugt'],
                 ingredients: [
@@ -336,6 +349,7 @@
                 tagline: 'Den sprøde, søde og vildt populære danske klassiker',
                 category: 'Sød & Frugtig',
                 color: '#fbbf24',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/DczAlCYgdFoDSjTu.jpg',
                 required: ['gin', 'mangosirup', 'lemon_soda', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -353,6 +367,7 @@
                 tagline: 'Italiensk solskin, bobler og en let bitterhed',
                 category: 'Spritz',
                 color: '#ea580c',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/jaaEy4LHn4R7.jpg',
                 required: ['aperol', 'prosecco', 'danskvand', 'is'],
                 optional: ['appelsin_frugt'],
                 ingredients: [
@@ -370,6 +385,7 @@
                 tagline: 'Det ultimative, enkle og sprøde makkerpar',
                 category: 'Sprød & Bitter',
                 color: '#e2e8f0',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/ccYifpJdymey.jpg',
                 required: ['gin', 'tonic', 'is'],
                 optional: ['lime_frugt', 'agurk', 'citron_frugt'],
                 ingredients: [
@@ -386,6 +402,7 @@
                 tagline: 'Krydret ingefærøl med et tungt og stormfuldt rom-låg',
                 category: 'Krydret & Kraftig',
                 color: '#78350f',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/vCVYJxEd6ymd.jpg',
                 required: ['mørk_rom', 'ginger_beer', 'limesaft', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -394,7 +411,7 @@
                     { name: 'Mørk Rom / Spiced Rom (hældes øverst)', amount: 5, unit: 'cl', color: '#451a03' }
                 ],
                 glass: 'Highball-glas fyldt med is',
-                method: 'Fyld et glas med is. Hæld limesaft og kold ginger beer i glasset og rør let rundt. Hæld derefter langsomt den mørke rom ud over overfladen, så den danner et mørkt lag i toppen.',
+                method: 'Fyld et glas med is. Hæld limesaft og kold ginger beer i glasset og rør let rundt. Hæld derefter langsomt den mørke rom ut over overfladen, så den danner et mørkt lag i toppen.',
                 garniture: 'En flot limebåd'
             },
             {
@@ -403,6 +420,7 @@
                 tagline: 'Klassisk italiensk bitter-sød mesterværk',
                 category: 'Bitter & Kraftig',
                 color: '#991b1b',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/mLnnzTdQnwLuhNUH.jpg',
                 required: ['gin', 'campari', 'sod_vermouth', 'is'],
                 optional: ['appelsin_frugt'],
                 ingredients: [
@@ -420,6 +438,7 @@
                 tagline: 'Minimalistisk, skarp og elegant caribisk rom-syre',
                 category: 'Syrlig & Frisk',
                 color: '#e2f9cc',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
                 required: ['lys_rom', 'limesaft', 'sukkersirup', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -430,28 +449,30 @@
                 glass: 'Coupeglas',
                 method: 'Hæld alle ingredienser i en shaker fyldt til randen med is. Ryst ekstremt hårdt i 10 sekunder, så alt lyn-afkøles. Si over i et koldt coupeglas uden isterninger.',
                 garniture: 'En tynd limeskive på kanten'
-              },
-              {
+            },
+            {
                 id: 'white_russian',
                 name: 'White Russian',
                 tagline: 'Sød, kold og dejligt cremet kaffedrink',
                 category: 'Sød & Cremet',
                 color: '#f5f5f4',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/owLlnwuQPfAlmFXY.jpg',
                 required: ['vodka', 'kaffelikor', 'is'],
                 ingredients: [
                     { name: 'Vodka', amount: 4, unit: 'cl', color: '#f1f5f9' },
                     { name: 'Kaffelikør (Kahlúa)', amount: 2, unit: 'cl', color: '#27272a' }
                 ],
                 glass: 'Rocks-glas',
-                method: 'Fyld glasset med is. Hæld vodka og kaffelikør i og rør rundt. Hæld derefter mælk eller fløde (hvis haves) forsigtigt over toppen over bagsiden af en barske, så det flyder fint øverst.',
+                method: 'Fyld glasset med is. Hæld vodka and kaffelikør i og rør rundt. Hæld derefter mælk eller fløde (hvis haves) forsigtigt over toppen over bagsiden af en barske, så det flyder fint øverst.',
                 garniture: 'Intet, nydes lagdelt'
-              },
-              {
+            },
+            {
                 id: 'cosmopolitan',
                 name: 'Cosmopolitan',
                 tagline: 'Lyserød, frugtig og syrlig storby-drink',
                 category: 'Syrlig & Frugtig',
                 color: '#ec4899',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/LbQULfvddoaVAUDF.jpg',
                 required: ['vodka', 'cointreau', 'tranebaerjuice', 'limesaft', 'is'],
                 optional: ['appelsin_frugt'],
                 ingredients: [
@@ -463,13 +484,14 @@
                 glass: 'Martiniglas (afkølet)',
                 method: 'Shake alle fire flydende ingredienser hårdt med rigeligt is i 10 sekunder. Si forsigtigt over i et afkølet martiniglas uden isterninger.',
                 garniture: 'Et stykke appelsinskal vredet let'
-              },
-              {
+            },
+            {
                 id: 'tom_collins',
                 name: 'Tom Collins',
                 tagline: 'Boblende, frisk, kold gin-limonade',
                 category: 'Frisk & Læskende',
                 color: '#fef08a',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
                 required: ['gin', 'citronsaft', 'sukkersirup', 'danskvand', 'is'],
                 optional: ['citron_frugt'],
                 ingredients: [
@@ -479,15 +501,16 @@
                     { name: 'Danskvand', amount: 8, unit: 'cl', color: '#f0f9ff' }
                 ],
                 glass: 'Højt Collins- eller Highball-glas',
-                method: 'Hæld gin, citronsaft og sukkersirup i et højt glas fyldt med isterninger. Rør godt rundt for at blande det, og top derefter forsigtigt op med kold danskvand.',
+                method: 'Hæld gin, citronsaft og sukkersirup i et højt glass fyldt med isterninger. Rør godt rundt for at blande det, og top derefter forsigtigt op med kold danskvand.',
                 garniture: 'En citronskive og evt. et kirsebær'
-              },
-              {
+            },
+            {
                 id: 'bramble',
                 name: 'Bramble',
                 tagline: 'Det fantastiske møde mellem tør gin, syrlig citron og brombær',
                 category: 'Frugtig & Syrlig',
                 color: '#701a75',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/CiQGrGayZzrFiIVO.jpg',
                 required: ['gin', 'citronsaft', 'sukkersirup', 'brombaerlikor', 'is'],
                 optional: ['brombaer_frugt', 'citron_frugt'],
                 ingredients: [
@@ -499,13 +522,14 @@
                 glass: 'Rocks-glas fyldt med knust is',
                 method: 'Shake gin, citronsaft og sukkersirup hårdt med is, og si det over i et glas, der er proppet med knust is. Hæld bagefter brombærlikøren langsomt over toppen, så den "bløder" ned i isen.',
                 garniture: 'Friske brombær og en citronskive'
-              },
-              {
+            },
+            {
                 id: 'moscow_mule',
                 name: 'Moscow Mule',
                 tagline: 'Krydret ingefær-kick med iskold vodka',
                 category: 'Krydret & Frisk',
                 color: '#f59e0b',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/kfTwolqTWkhCBIqv.jpg',
                 required: ['vodka', 'ginger_beer', 'limesaft', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -516,13 +540,14 @@
                 glass: 'Kobberkrus eller højt glas',
                 method: 'Hæld friskpresset limesaft og vodka direkte i et koldt krus fyldt med masser og masser af isterninger. Fyld helt op til kanten med ginger beer og rør let rundt.',
                 garniture: 'En flot limebåd på toppen'
-              },
-              {
+            },
+            {
                 id: 'cuba_libre',
                 name: 'Cuba Libre',
                 tagline: 'Klassisk rom og cola løftet af masser af frisk lime',
                 category: 'Frisk & Sød',
                 color: '#2d1a0f',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/vCVYJxEd6ymd.jpg',
                 required: ['lys_rom', 'cola', 'limesaft', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -533,13 +558,14 @@
                 glass: 'Højt glas (Highball)',
                 method: 'Pres limesaften direkte ned i et højt glas fyldt med isterninger og smid de pressede limebåde med ned i glasset. Hæld rommen over, og fyld helt op med cola.',
                 garniture: 'En ekstra skive lime'
-              },
-              {
+            },
+            {
                 id: 'paloma',
                 name: 'Paloma',
                 tagline: 'En forfriskende mexicansk symfoni af grapefrugt og tequila',
                 category: 'Sprød & Syrlig',
                 color: '#fda4af',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
                 required: ['tequila', 'grapefrugtsoda', 'limesaft', 'is'],
                 optional: ['salt', 'lime_frugt'],
                 ingredients: [
@@ -550,13 +576,14 @@
                 glass: 'Højt Highball-glas',
                 method: 'Dyp glassets kant i limesaft og derefter salt for en saltkant (valgfrit). Fyld glasset med is, tilsæt tequila og limesaft, og top op med kold grapefrugtsoda.',
                 garniture: 'En skive lime eller en skive frisk grapefrugt'
-              },
-              {
+            },
+            {
                 id: 'amaretto_sour',
                 name: 'Amaretto Sour',
                 tagline: 'Cremet sød mandelsmag i skarp syrlig forening',
                 category: 'Sour',
                 color: '#d97706',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/uBIgmPzDJpheVVYr.jpg',
                 required: ['amaretto', 'citronsaft', 'sukkersirup', 'is'],
                 optional: ['aeggehvide', 'citron_frugt'],
                 ingredients: [
@@ -567,13 +594,14 @@
                 glass: 'Rocks-glas fyldt med is',
                 method: 'Hvis du bruger æggehvide, skal du ryste ingredienserne uden is først (dry-shake). Tilsæt derefter isterninger og ryst hårdt igen i 10 sekunder for maksimal afkøling og skum.',
                 garniture: 'En citronskive eller et cocktailbær'
-              },
-              {
+            },
+            {
                 id: 'pina_colada',
                 name: 'Piña Colada',
                 tagline: 'Ikonisk caribisk tropisk drøm af kokos og ananas',
                 category: 'Sød & Tropisk',
                 color: '#fef9c3',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/UdULXVjHnvrDDbzP.jpg',
                 required: ['lys_rom', 'ananasjuice', 'kokoscreme', 'is'],
                 optional: [],
                 ingredients: [
@@ -582,15 +610,16 @@
                     { name: 'Kokoscreme / Kokosmælk', amount: 3, unit: 'cl', color: '#ffffff' }
                 ],
                 glass: 'Stort Hurricane- eller vinglas',
-                method: 'Hæld alle ingredienser i en blender eller shaker med masser of knust is. Blend/shake hårdt, indtil konsistensen er helt blød, cremet og ensartet. Hæld op i glasset.',
+                method: 'Hæld alle ingredienser i en blender eller shaker med masser af knust is. Blend/shake hårdt, indtil konsistensen er helt blød, cremet og ensartet. Hæld op i glasset.',
                 garniture: 'En ananasskive på kanten af glasset'
-              },
-              {
+            },
+            {
                 id: 'blue_lagoon',
                 name: 'Blue Lagoon',
                 tagline: 'Den ultimative, elektrisk blå pool-drink',
                 category: 'Sød & Frugtig',
                 color: '#06b6d4',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/kfTwolqTWkhCBIqv.jpg',
                 required: ['vodka', 'blue_curacao', 'sprite', 'limesaft', 'is'],
                 optional: ['lime_frugt'],
                 ingredients: [
@@ -602,15 +631,360 @@
                 glass: 'Højt glas (Highball)',
                 method: 'Fyld glasset op med isterninger. Hæld vodka, blue curaçao og limesaft i glasset, rør rundt, og top forsigtigt op med kold Sprite eller Faxe Kondi.',
                 garniture: 'En limeskive på kanten'
-              }
+            },
+            // NYE DRINKS INSPIRERET AF DRINKSDATABASEN.DK
+            {
+                id: 'filur',
+                name: 'Filur',
+                tagline: 'Klassisk gul og rød dansk bar-nostalgi',
+                category: 'Dansk Klassiker',
+                color: '#f97316',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/GLbxoUkOSocJyUln.jpg',
+                required: ['vodka', 'appelsinjuice', 'roed_sodavand', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 3, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Appelsinjuice', amount: 8, unit: 'cl', color: '#f97316' },
+                    { name: 'Rød Sodavand (hældes øverst)', amount: 6, unit: 'cl', color: '#dc2626' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Fyld glasset med isterninger. Hæld vodka og derefter appelsinjuice i. Hæld til sidst rød sodavand meget langsomt i langs kanten af glasset, så den røde farve blander sig smukt i bunden.',
+                garniture: 'En appelsinskive på kanten'
+            },
+            {
+                id: 'brandbil',
+                name: 'Brandbil',
+                tagline: 'Klassisk Jäger-fest med eller uden udrykning',
+                category: 'Dansk Klassiker',
+                color: '#dc2626',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/CiQGrGayZzrFiIVO.jpg',
+                required: ['jaegermeister', 'roed_sodavand', 'is'],
+                ingredients: [
+                    { name: 'Jägermeister', amount: 4, unit: 'cl', color: '#18181b' },
+                    { name: 'Rød Sodavand', amount: 12, unit: 'cl', color: '#dc2626' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Fyld et glas helt op med isterninger. Hæld Jägermeister over isen, og fyld derefter forsigtigt helt op med kold rød sodavand.',
+                garniture: 'Et sugerør'
+            },
+            {
+                id: 'champagnebrus_drink',
+                name: 'Champagnebrus',
+                tagline: 'Smagen af den herlige grønne sodavandsis',
+                category: 'Dansk Klassiker',
+                color: '#bef264',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/iRnsYwNdsPQPmivI.png',
+                required: ['cuba_caramel', 'limesaft', 'groen_sodavand', 'is'],
+                ingredients: [
+                    { name: 'Cuba Caramel / Karamellikør', amount: 3, unit: 'cl', color: '#78350f' },
+                    { name: 'Friskpresset limesaft', amount: 1.5, unit: 'cl', color: '#bef264' },
+                    { name: 'Grøn Sport Sodavand', amount: 10, unit: 'cl', color: '#22c55e' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Kom masser af isterninger i glasset. Tilsæt limesaft og Cuba Caramel. Fyld derefter langsomt op med grøn sodavand, og rør blidt rundt.',
+                garniture: 'En limebåd'
+            },
+            {
+                id: 'koebenhavnerstang',
+                name: 'Københavnerstang',
+                tagline: 'En cremet og super tropisk bar-drøm',
+                category: 'Cremet & Sød',
+                color: '#fef08a',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/UdULXVjHnvrDDbzP.jpg',
+                required: ['licor_43', 'ananasjuice', 'flode', 'is'],
+                ingredients: [
+                    { name: 'Licor 43 (Vaniljelikør)', amount: 4, unit: 'cl', color: '#fbbf24' },
+                    { name: 'Ananasjuice', amount: 12, unit: 'cl', color: '#fef08a' },
+                    { name: 'Fløde / Piskefløde', amount: 2, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Stort vinglas eller Highball',
+                method: 'Hæld Licor 43, ananasjuice og fløde i en shaker med masser af is. Ryst hårdt i 12 sekunder, indtil fløden skummer tæt og koldt op. Si over i glasset fyldt med is.',
+                garniture: 'En skive ananas på kanten'
+            },
+            {
+                id: 'kung_fu',
+                name: 'Kung Fu',
+                tagline: 'Smagen af barndommens elskede lakridsis',
+                category: 'Dansk Klassiker',
+                color: '#1c1917',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/CiQGrGayZzrFiIVO.jpg',
+                required: ['jaegermeister', 'pisang_ambon', 'cola', 'is'],
+                ingredients: [
+                    { name: 'Jägermeister', amount: 2, unit: 'cl', color: '#18181b' },
+                    { name: 'Pisang Ambon', amount: 2, unit: 'cl', color: '#22c55e' },
+                    { name: 'Cola', amount: 12, unit: 'cl', color: '#1c1917' }
+                ],
+                glass: 'Highball-glas',
+                method: 'Fyld glasset op med is. Tilsæt Jägermeister og Pisang Ambon. Top derefter helt op med kold cola, og rør let.',
+                garniture: 'En limeskive'
+            },
+            {
+                id: 'san_francisco',
+                name: 'San Francisco',
+                tagline: 'En frugtig retro-drøm med appelsin og banan',
+                category: 'Sød & Frugtig',
+                color: '#f59e0b',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/DczAlCYgdFoDSjTu.jpg',
+                required: ['vodka', 'bananlikoer', 'appelsinjuice', 'grenadine', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 2, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Bananlikør', amount: 2, unit: 'cl', color: '#facc15' },
+                    { name: 'Appelsinjuice', amount: 10, unit: 'cl', color: '#f97316' },
+                    { name: 'Grenadine (dryppes til sidst)', amount: 1, unit: 'cl', color: '#991b1b' }
+                ],
+                glass: 'Højt glas',
+                method: 'Fyld glasset med isterninger. Hæld vodka, bananlikør og appelsinjuice i, og rør godt rundt. Hæld grenadinesirup i midten, så den synker som en solnedgang til bunds.',
+                garniture: 'Et cocktailbær og en appelsinskive'
+            },
+            {
+                id: 'lumumba',
+                name: 'Lumumba',
+                tagline: 'Kold eller varm kakao med et kraftigt rom-spark',
+                category: 'Cremet & Fyldig',
+                color: '#78350f',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/AvsEOgblkTXvvzfD.jpg',
+                required: ['mørk_rom', 'kakaomaelk', 'flode', 'is'],
+                ingredients: [
+                    { name: 'Mørk Rom / Spiced Rom', amount: 4, unit: 'cl', color: '#451a03' },
+                    { name: 'Kakaomælk', amount: 12, unit: 'cl', color: '#78350f' },
+                    { name: 'Flødeskum på toppen', amount: 2, unit: 'spsk', color: '#ffffff' }
+                ],
+                glass: 'Krus eller stort glas',
+                method: 'Fyld et glas med is (hvis kold) eller varm kakaomælken forsigtigt op (hvis varm). Hæld rommen i, fyld op med kakao, og læg et tykt låg af flødeskum over toppen.',
+                garniture: 'Et drys af chokolade- eller kakaopulver'
+            },
+            {
+                id: 'hot_shot',
+                name: 'Galliano Hot Shot',
+                tagline: 'Den berømte trefarvede partystarter',
+                category: 'Shots & Fest',
+                color: '#b45309',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/KtXxjaewRfeMEjHK.webp',
+                required: ['licor_43', 'espresso', 'flode'],
+                ingredients: [
+                    { name: 'Licor 43 (eller Galliano)', amount: 2, unit: 'cl', color: '#fbbf24' },
+                    { name: 'Stærk varm espresso / kaffe', amount: 2, unit: 'cl', color: '#18181b' },
+                    { name: 'Flødeskum (letpisket)', amount: 1, unit: 'spsk', color: '#ffffff' }
+                ],
+                glass: 'Shotglas',
+                method: 'Hæld vaniljelikør i glassets bund. Hæld derefter varm kaffe meget roligt over bagsiden af en ske, så den danner et pænt mellemlag. Top forsigtigt af med letpisket fløde.',
+                garniture: 'Nydes lagdelt i en enkelt, hurtig tår'
+            },
+            {
+                id: 'sex_on_the_beach',
+                name: 'Sex on the Beach',
+                tagline: 'Ekstremt frugtig, tropisk og farverig sommerdrøm',
+                category: 'Sød & Frugtig',
+                color: '#f43f5e',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/LbQULfvddoaVAUDF.jpg',
+                required: ['vodka', 'ferskensnaps', 'appelsinjuice', 'tranebaerjuice', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 3, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Ferskensnaps', amount: 2, unit: 'cl', color: '#fca5a5' },
+                    { name: 'Appelsinjuice', amount: 6, unit: 'cl', color: '#f97316' },
+                    { name: 'Tranebærjuice', amount: 6, unit: 'cl', color: '#f43f5e' }
+                ],
+                glass: 'Highball-glas',
+                method: 'Fyld et glas med isterninger. Hæld vodka, snaps og appelsinjuice i, og rør let rundt. Dryp til sidst tranebærjuicen i toppen, så den "bløder" smukt ned.',
+                garniture: 'En appelsinskive og et kirsebær'
+            },
+            {
+                id: 'blue_hawaii',
+                name: 'Blue Hawaii',
+                tagline: 'Cremet, lyserød-blå tropisk feriestemning',
+                category: 'Tropisk & Cremet',
+                color: '#0284c7',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/ufx4D61OnM6Q.jpg',
+                required: ['lys_rom', 'blue_curacao', 'ananasjuice', 'kokoscreme', 'is'],
+                ingredients: [
+                    { name: 'Lys Rom', amount: 3, unit: 'cl', color: '#fafaf9' },
+                    { name: 'Blue Curaçao', amount: 2, unit: 'cl', color: '#0284c7' },
+                    { name: 'Ananasjuice', amount: 8, unit: 'cl', color: '#fef08a' },
+                    { name: 'Kokoscreme / Kokosmælk', amount: 2, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Stort vinglas eller Hurricane',
+                method: 'Ryst alle fire flydende ingredienser hårdt med rigeligt is i en shaker i 12 sekunder. Si over i et glas tætpakket med knust is.',
+                garniture: 'En ananasskive på kanten'
+            },
+            {
+                id: 'aperol_gin_fizz',
+                name: 'Aperol Gin Fizz',
+                tagline: 'Det friske og boblende møde mellem bittersødt og tørt',
+                category: 'Spritz & Fizz',
+                color: '#f97316',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/jaaEy4LHn4R7.jpg',
+                required: ['gin', 'aperol', 'citronsaft', 'sukkersirup', 'danskvand', 'is'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 3, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Aperol', amount: 3, unit: 'cl', color: '#f97316' },
+                    { name: 'Frisk Citronsaft', amount: 2, unit: 'cl', color: '#fef08a' },
+                    { name: 'Sukkersirup', amount: 1.5, unit: 'cl', color: '#ffffff' },
+                    { name: 'Danskvand (toppes af)', amount: 6, unit: 'cl', color: '#f0f9ff' }
+                ],
+                glass: 'Højt glas fyldt med is',
+                method: 'Shake gin, aperol, citronsaft og sukkersirup hårdt med is. Si over i et højt glas med isterninger og top af med koldt kulsyreholdigt danskvand.',
+                garniture: 'En saftig appelsinskive'
+            },
+            {
+                id: 'white_lady',
+                name: 'White Lady',
+                tagline: 'En syrlig, elegant og fantastisk afbalanceret klassiker',
+                category: 'Tør & Syrlig',
+                color: '#f8fafc',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
+                required: ['gin', 'cointreau', 'citronsaft', 'aeggehvide', 'is'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 4, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Cointreau', amount: 2.5, unit: 'cl', color: '#ffedd5' },
+                    { name: 'Friskpresset citronsaft', amount: 2, unit: 'cl', color: '#fef08a' },
+                    { name: 'Æggehvide', amount: 1.5, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Coupeglas (afkølet)',
+                method: 'Ryst ingredienserne uden is først (dry-shake) for at skumme æggehviden. Tilsæt derefter rigeligt is og ryst iskoldt i 10 sekunder. Si over i et coupeglas.',
+                garniture: 'En citronskal snoet over glasset'
+            },
+            {
+                id: 'caipirinha',
+                name: 'Caipirinha',
+                tagline: 'Brasiliens friske syrebombe med lime og grov sødme',
+                category: 'Syrlig & Kraftig',
+                color: '#a3e635',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/kfTwolqTWkhCBIqv.jpg',
+                required: ['lys_rom', 'sukker', 'lime_frugt', 'is'],
+                ingredients: [
+                    { name: 'Lys Rom (eller Cachaça)', amount: 5, unit: 'cl', color: '#fafaf9' },
+                    { name: 'Hvidt sukker / Rørsukker', amount: 2, unit: 'tsk', color: '#ffffff' },
+                    { name: 'Limefrugt (skåret i både)', amount: 1, unit: 'stk', color: '#bef264' }
+                ],
+                glass: 'Rocks-glas',
+                method: 'Muddle (mos) limebåde og sukker grundigt sammen direkte i bunden af et kraftigt glas. Fyld glasset med knust is, tilsæt rommen, og rør godt.',
+                garniture: 'En limebåd ekstra'
+            },
+            {
+                id: 'tequila_sunrise',
+                name: 'Tequila Sunrise',
+                tagline: 'Det ikoniske og fantastisk smukke solopgangsfarvespil',
+                category: 'Sød & Frugtig',
+                color: '#fbbf24',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/GLbxoUkOSocJyUln.jpg',
+                required: ['tequila', 'appelsinjuice', 'grenadine', 'is'],
+                ingredients: [
+                    { name: 'Tequila Blanco', amount: 5, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Appelsinjuice', amount: 12, unit: 'cl', color: '#f97316' },
+                    { name: 'Grenadine (hældes øverst til sidst)', amount: 1.5, unit: 'cl', color: '#991b1b' }
+                ],
+                glass: 'Højt Highball-glas',
+                method: 'Fyld glasset med isterninger. Hæld tequila og appelsinjuice i og rør rundt. Hæld derefter grenadinesirup forsigtigt i midten, så den synker og danner solopgangen.',
+                garniture: 'En appelsinskive og et kirsebær'
+            },
+            {
+                id: 'black_russian',
+                name: 'Black Russian',
+                tagline: 'Den tørre, stærke og minimalistiske kaffe-cocktail',
+                category: 'Stærk & Sofistikeret',
+                color: '#18181b',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/owLlnwuQPfAlmFXY.jpg',
+                required: ['vodka', 'kaffelikor', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 5, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Kaffelikør (Kahlúa)', amount: 2.5, unit: 'cl', color: '#27272a' }
+                ],
+                glass: 'Rocks-glas over store isterninger',
+                method: 'Hæld begge ingredienser direkte i et glas fyldt med store, pæne isterninger. Rør langsomt rundt i 15 sekunder.',
+                garniture: 'Nydes helt minimalistisk'
+            },
+            {
+                id: 'old_fashioned',
+                name: 'Old Fashioned',
+                tagline: 'Den ældste og mest legendariske cocktail i baren',
+                category: 'Sofistikeret & Stærk',
+                color: '#b45309',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/mLnnzTdQnwLuhNUH.jpg',
+                required: ['whiskey', 'sukker', 'appelsin_frugt', 'is'],
+                ingredients: [
+                    { name: 'Bourbon / Whiskey', amount: 6, unit: 'cl', color: '#b45309' },
+                    { name: 'Sukker eller sukkersirup', amount: 1.5, unit: 'tsk', color: '#ffffff' }
+                ],
+                glass: 'Rocks-glas fyldt med is',
+                method: 'Opløs sukkeret med en anelse vand i glasset. Fyld glasset med store isterninger, hæld whiskey i, og rør roligt rundt i 30 sekunder. Vrid en appelsinskal let hen over.',
+                garniture: 'En snoet appelsinskal'
+            },
+            {
+                id: 'gimlet',
+                name: 'Klassisk Gimlet',
+                tagline: 'Det knivskarpe og forfriskende botaniske gin-spark',
+                category: 'Syrlig & Sprød',
+                color: '#cbd5e1',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
+                required: ['gin', 'limesaft', 'sukkersirup', 'is'],
+                ingredients: [
+                    { name: 'Dry Gin', amount: 5, unit: 'cl', color: '#f1f5f9' },
+                    { name: 'Frisk Limesaft', amount: 3, unit: 'cl', color: '#bef264' },
+                    { name: 'Sukkersirup', amount: 2, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Coupeglas (afkølet)',
+                method: 'Shake alle tre våde ingredienser voldsomt med is i en shaker i 10 sekunder. Si forsigtigt over i det kolde coupeglas uden isterninger.',
+                garniture: 'En tynd, fin limeskive'
+            },
+            {
+                id: 'koldskaal_cocktail',
+                name: 'Koldskål Cocktail',
+                tagline: 'Smagen af den ultimative danske sommerdessert',
+                category: 'Cremet & Sød',
+                color: '#fef9c3',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/wKqzQwoyhGINyniI.png',
+                required: ['licor_43', 'appelsinjuice', 'flode', 'is'],
+                ingredients: [
+                    { name: 'Licor 43 (Vaniljelikør)', amount: 4, unit: 'cl', color: '#fbbf24' },
+                    { name: 'Frisk Appelsinjuice', amount: 10, unit: 'cl', color: '#f97316' },
+                    { name: 'Fløde / Piskefløde', amount: 2, unit: 'cl', color: '#ffffff' }
+                ],
+                glass: 'Highball-glas fyldt med is',
+                method: 'Hæld likør, juice og fløde i en shaker med is. Ryst ekstremt hårdt i 12 sekunder, så fløden skummer tæt op. Si over i et højt glas over isterninger.',
+                garniture: 'Et let drys af revet citronskal'
+            },
+            {
+                id: 'astralis',
+                name: 'Astralis Cocktail',
+                tagline: 'Boblende, sød og forførende brombær-sensation',
+                category: 'Frugtig & Sød',
+                color: '#4a044e',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/CiQGrGayZzrFiIVO.jpg',
+                required: ['vodka', 'brombaerlikor', 'lemon_soda', 'is'],
+                ingredients: [
+                    { name: 'Vodka', amount: 4, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Brombærlikør', amount: 2, unit: 'cl', color: '#4a044e' },
+                    { name: 'Lemon Soda', amount: 12, unit: 'cl', color: '#fef9c3' }
+                ],
+                glass: 'Højt glas proppet med is',
+                method: 'Fyld glasset med is. Tilsæt vodka og brombærlikør og rør rundt. Top helt op med kold Lemon Soda.',
+                garniture: 'Friske brombær på toppen'
+            },
+            {
+                id: 'irish_coffee',
+                name: 'Klassisk Irish Coffee',
+                tagline: 'Den ultimative opkvikkende vintervarmer',
+                category: 'Krydret & Cremet',
+                color: '#451a03',
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/MZrwhIBJ9xeQ.jpg',
+                required: ['whiskey', 'espresso', 'sukker', 'flode'],
+                ingredients: [
+                    { name: 'Bourbon / Whiskey', amount: 4, unit: 'cl', color: '#cbd5e1' },
+                    { name: 'Stærk varm kaffe / espresso', amount: 12, unit: 'cl', color: '#18181b' },
+                    { name: 'Sukker / Rørsukker', amount: 2, unit: 'tsk', color: '#ffffff' },
+                    { name: 'Flødeskum (letpisket)', amount: 3, unit: 'spsk', color: '#ffffff' }
+                ],
+                glass: 'Varmt kaffeglas',
+                method: 'Opløs sukkeret helt i den rygende varme kaffe. Tilsæt whiskeyen og rør let. Læg det letpiskede flødeskum forsigtigt ovenpå ved at hælde det over bagsiden af en ske, så det lægger sig som et låg.',
+                garniture: 'Drikkes lagdelt igennem det kolde flødelåg'
+            }
         ];
 
         let state = {
             selectedIngredients: {
-                vodka: false, gin: false, lys_rom: false, mørk_rom: false, tequila: false, whiskey: false, prosecco: false, amaretto: false,
-                cointreau: false, kaffelikor: false, aperol: false, campari: false, sod_vermouth: false, blue_curacao: false, baileys: false, brombaerlikor: false, ferskensnaps: false, sukkersirup: false, mangosirup: false, grenadine: false, kokoscreme: false,
-                limesaft: false, citronsaft: false, appelsinjuice: false, tranebaerjuice: false, ananasjuice: false, espresso: false,
-                tonic: false, danskvand: false, lemon_soda: false, ginger_beer: false, cola: false, sprite: false, grapefrugtsoda: false,
+                vodka: false, gin: false, lys_rom: false, mørk_rom: false, tequila: false, whiskey: false, prosecco: false, amaretto: false, jaegermeister: false, cuba_caramel: false,
+                cointreau: false, kaffelikor: false, aperol: false, campari: false, sod_vermouth: false, blue_curacao: false, baileys: false, brombaerlikor: false, ferskensnaps: false, licor_43: false, pisang_ambon: false, bananlikoer: false, sukkersirup: false, mangosirup: false, grenadine: false, kokoscreme: false,
+                limesaft: false, citronsaft: false, appelsinjuice: false, tranebaerjuice: false, ananasjuice: false, espresso: false, kakaomaelk: false, flode: false,
+                tonic: false, danskvand: false, lemon_soda: false, ginger_beer: false, cola: false, sprite: false, grapefrugtsoda: false, roed_sodavand: false, groen_sodavand: false,
                 lime_frugt: false, citron_frugt: false, appelsin_frugt: false, mynte: false, agurk: false, brombaer_frugt: false, kaffeboenner: false, salt: false, sukker: false, aeggehvide: false,
                 is: true // Checked by default
             },
@@ -783,6 +1157,7 @@
                 tagline: 'Skabt udelukkende med dine præcist markerede ingredienser!',
                 category: '100% Eget Design',
                 color: customColor,
+                image: 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg',
                 ingredients: builtIngredients,
                 glass: activeMixers.length > 0 ? 'Højt Highball-glas' : 'Lavt Rocks-glas',
                 method: `Fyld glassets bund med isterninger. Hæld de valgte alkoholer og eventuelle safter i glasset. Rør godt rundt. Hvis du har valgt en sodavand eller mixer, toppes glasset forsigtigt op med denne til sidst.`,
@@ -829,17 +1204,17 @@
                 
                 button.className = `btn-tap-effect flex items-center justify-between p-3 rounded-xl border text-left transition duration-200 ${
                     isChecked 
-                        ? 'bg-amber-500/20 border-amber-500/60 text-amber-200 font-bold' 
+                        ? 'bg-amber-500/20 border-amber-500/60 text-amber-200 font-bold shadow-sm shadow-amber-500/5' 
                         : 'bg-slate-950/40 border-slate-900 hover:border-slate-800 text-slate-300'
                 }`;
                 button.onclick = () => handleToggle(ing.id);
                 button.innerHTML = `
                     <span class="text-xs font-semibold truncate pr-2">${ing.name}</span>
                     <span class="w-5 h-5 rounded-md flex items-center justify-center border transition-all ${
-                        isChecked ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-800'
+                        isChecked ? 'bg-amber-500 border-amber-500 text-slate-950 font-bold' : 'border-slate-800'
                     }">
                         ${isChecked ? `
-                        <svg class="w-3.5 h-3.5 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-3.5 h-3.5 font-extrabold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M5 13l4 4L19 7" />
                         </svg>` : ''}
                     </span>
@@ -883,7 +1258,7 @@
             } else {
                 container.innerHTML = `
                     <div class="p-4 bg-slate-950/40 rounded-2xl border border-slate-900 text-xs text-slate-400 w-full">
-                        <p class="italic">Der er ingen klassiske cocktails i vores database, der udelukkende bruger de ingredienser, du har markeret lige nu. Tilføj flere varer for at åbne op for opskrifter!</p>
+                        <p class="italic">Der er ingen klassiske eller danske cocktails i vores database, der udelukkende bruger de ingredienser, du har markeret lige nu. Tilføj flere varer for at åbne op for opskrifter!</p>
                     </div>
                 `;
             }
@@ -940,7 +1315,17 @@
 
             container.innerHTML = `
                 <div class="bg-gradient-to-b from-slate-900 to-slate-900/80 border border-slate-850 rounded-3xl overflow-hidden shadow-2xl relative animate-pop-in">
-                    <div class="p-6 sm:p-8">
+                    
+                    <!-- Premium Hero Image Banner -->
+                    <div class="relative h-48 sm:h-64 w-full overflow-hidden">
+                        <img src="${drink.image || 'https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg'}" 
+                             alt="${drink.name}" 
+                             class="w-full h-full object-cover transition-transform duration-700 hover:scale-105" 
+                             onerror="this.src='https://files.manuscdn.com/user_upload_by_module/session_file/310519663471062526/eIQyEPVrfXplfExH.jpg'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 pt-4 sm:pt-6">
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center mb-6">
                             
                             <!-- Cocktail Text Info -->
@@ -1060,7 +1445,7 @@
         }
 
         function updateApp() {
-            renderIngredients(); // TILFØJET: Gen-tegner ingrediensvælgeren øjeblikkeligt, så checkbox og markering skifter med det samme!
+            renderIngredients(); // Gen-tegner ingrediensvælgeren øjeblikkeligt, så checkbox og markering skifter med det samme!
             renderMatchingCocktails();
             renderRecipeCard();
         }
